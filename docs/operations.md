@@ -146,6 +146,9 @@ assessment, rollback procedures, and post-incident review. Pilot onboarding must
 support hours, training, feedback capture, and a safe path back to manual operations.
 The complete controlled-pilot, fallback, incident, rollback, account-recovery, and go/no-go
 procedure is in `docs/stage-12-pilot-runbook.md`.
+The first pilot's administrator-only business, branch, owner, and staff account setup is in
+`docs/pilot-account-provisioning.md`. `seed_demo` must not be used for production
+provisioning.
 Native-speaker review requirements and in-context scenarios are in
 `docs/stage-12-translation-review.md`; untranslated catalog entries intentionally fall back to
 English until that gate is complete.

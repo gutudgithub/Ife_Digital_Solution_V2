@@ -183,6 +183,8 @@ python manage.py check --deploy
 - [Security and privacy](docs/security-privacy.md)
 - [Operations](docs/operations.md)
 - [Owner-to-cashier operating guide](docs/operating-guide.md)
+- [Controlled-pilot account provisioning](docs/pilot-account-provisioning.md)
+- [Proposed Stage 11A owner and staff onboarding](docs/features/stage-11a-owner-staff-onboarding.md)
 - [Roadmap](docs/roadmap.md)
 - [Claude review guide](docs/claude-review-guide.md)
 - [Architecture decisions](docs/decisions/)

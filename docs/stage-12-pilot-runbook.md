@@ -45,6 +45,11 @@ not perform or approve the human work.
 9. Print the manual transaction sheet, provisional offline-note procedure, support contacts,
    incident contacts, and rollback checklist.
 
+Create the pilot business, branch, owner, and staff through
+`docs/pilot-account-provisioning.md`. Do not use `seed_demo` in production. Self-service
+owner registration and owner-managed staff invitations remain unavailable until Stage 11A
+is separately approved, implemented, reviewed, and enabled.
+
 ## Operator golden path
 
 1. Owner signs in from the staff-entry QR and verifies the expected HTTPS host.
