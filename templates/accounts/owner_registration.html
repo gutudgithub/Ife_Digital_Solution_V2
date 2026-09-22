@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Create business account" %} · {% translate "Ife Digital Solution" %}{% endblock %}
+
+{% block content %}
+  <section class="card auth-card">
+    <p class="eyebrow">{% translate "Verified owner onboarding" %}</p>
+    <h1>{% translate "Create your business account" %}</h1>
+    <p class="muted">{% translate "We will email you a verification link before creating the business, branch, and owner access." %}</p>
+    {% if form.errors %}
+      <div role="alert" tabindex="-1">
+        <h2>{% translate "Correct the highlighted fields" %}</h2>
+        {{ form.non_field_errors }}
+      </div>
+    {% endif %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="form-row">
+          {{ field.label_tag }}
+          {{ field }}
+          {% if field.help_text %}<p class="muted">{{ field.help_text }}</p>{% endif %}
+          {{ field.errors }}
+        </div>
+      {% endfor %}
+      <p class="muted">
+        {% blocktranslate %}Operator terms version {{ terms_version }} and privacy notice version {{ privacy_version }} apply.{% endblocktranslate %}
+      </p>
+      <button class="button" type="submit">{% translate "Email verification link" %}</button>
+    </form>
+    <p><a href="{% url 'login' %}">{% translate "Return to sign in" %}</a></p>
+  </section>
+{% endblock %}

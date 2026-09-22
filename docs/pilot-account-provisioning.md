@@ -3,9 +3,9 @@
 ## Status and scope
 
 The product owner selected administrator provisioning for the first controlled pilot on
-22 September 2026. Self-service owner registration and owner-managed staff invitations are
-not available in the current application and are not prerequisites for this one-business,
-one-branch pilot.
+22 September 2026. Stage 11A owner registration and owner-managed staff invitations are
+implemented but disabled by default; they are not prerequisites for this one-business,
+one-branch pilot and must remain disabled until their deployment gates are approved.
 
 This procedure creates named accounts and tenant memberships through the standard Django
 administration boundary. It must not use `seed_demo` in production. `seed_demo` is restricted
@@ -113,9 +113,9 @@ selection before saving.
 - Record completion of first sign-in and role verification in the external provisioning
   record.
 
-The current controlled-pilot build has no self-service password-change or password-reset
-screen. The named administrator therefore retains the recovery responsibility described in
-the Stage 12 runbook until Stage 11A is implemented.
+Authenticated password change and generic email password reset are implemented. The named
+administrator retains the exceptional recovery responsibility described in the Stage 12
+runbook when email recovery is unavailable or identity requires out-of-band verification.
 
 ## Permission verification
 
@@ -179,11 +179,13 @@ Follow the Stage 12 controlled-pilot runbook:
 4. require a unique password not used for any other account;
 5. revoke exposed sessions when necessary;
 6. verify the ordinary login and expected role; and
-7. record the administrative action without recording the password.
+7. record the action with `record_administrative_recovery`, without recording the password
+   or reset link.
 
 Email reset links, public signup, staff invitations, user password change, and immutable
-membership lifecycle events are proposed for Stage 11A. Do not imply they exist in the
-pilot.
+membership lifecycle events are implemented by Stage 11A. For an administrator-provisioned
+pilot, keep public signup disabled; the owner may use staff invitations only after email,
+security, privacy/legal, translation, and operator procedures are approved.
 
 ## Pilot provisioning checklist
 
@@ -199,5 +201,5 @@ pilot.
 - [ ] Staff-entry QR resolves only to the final HTTPS login page.
 - [ ] Provisioning evidence excludes passwords, sessions, and reset tokens.
 - [ ] Account-recovery and staff-departure contacts are named.
-- [ ] Self-service onboarding is represented as unavailable until Stage 11A is approved and
-      implemented.
+- [ ] `SELF_SERVICE_SIGNUP_ENABLED` matches the approved pilot mode and remains false unless
+      every Stage 11A enablement gate is evidenced.

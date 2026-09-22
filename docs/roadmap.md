@@ -25,7 +25,7 @@ operational notes, and independent Claude review.
 | 8 | Document capture and human-confirmed digitization | Product-owner approved and implemented; independent review and production policy gates remain |
 | 9 | Offline PWA and synchronization | Stage 9A approved and implemented; independent review and pilot gates remain |
 | 10 | Multi-branch transfers and consolidated control | Deferred for this round by the product owner; no transfer workflow is authorized |
-| 11 | SaaS plans, onboarding, support, and administration | Stage 11A owner/staff onboarding is proposed for separate approval after the administrator-provisioned pilot; billing, plans, and support administration remain deferred |
+| 11 | SaaS plans, onboarding, support, and administration | Stage 11A owner/staff onboarding is product-owner approved and implemented behind a disabled-by-default deployment gate; billing, plans, and support administration remain deferred |
 | 12 | Pilot-ready catalog, payments, localization, accessibility, security, and recovery | Product-owner approved and implemented; automated verification and human pilot gates remain |
 | 13 | Controlled production launch | Planned; legal, privacy, operations, and acceptance gates must be approved |
 
@@ -81,11 +81,11 @@ movement, receipt creation, document capture, attendance, stock counts, expenses
 profile workflows. Independent review, HTTPS, operator training, provisional-note process
 approval, and native-language review remain gates.
 
-Stage 10 remains deferred. Stage 11 is now split: the first controlled pilot remains
-administrator-provisioned, while Stage 11A is a proposed bounded follow-up for verified
-owner registration, first-business/branch creation, staff invitations, membership
-lifecycle, and password recovery. Stage 11A requires explicit scope approval before
-implementation. Subscription billing, plans, support administration, additional owners,
+Stage 10 remains deferred. Stage 11 is split: the first controlled pilot may remain
+administrator-provisioned, while the approved and implemented Stage 11A slice provides
+verified owner registration, first-business/branch creation, owner-managed staff
+invitations, membership lifecycle, and password recovery behind a disabled-by-default
+deployment gate. Subscription billing, plans, support administration, additional owners,
 ownership transfer, and unrestricted SaaS launch remain deferred.
 
 The approved Stage 12 brief combines the remaining pre-pilot gates with optional sanitized

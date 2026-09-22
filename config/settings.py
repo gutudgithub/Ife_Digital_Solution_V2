@@ -67,6 +67,7 @@ TEMPLATES = [
                 "django.template.context_processors.i18n",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "apps.accounts.context_processors.onboarding_configuration",
                 "apps.businesses.context_processors.active_business",
             ],
         },
@@ -139,6 +140,14 @@ SYNC_RATE_LIMIT_WINDOW_SECONDS = int(os.environ.get("SYNC_RATE_LIMIT_WINDOW_SECO
 PUBLIC_READ_RATE_LIMIT = int(os.environ.get("PUBLIC_READ_RATE_LIMIT", "240"))
 PUBLIC_READ_RATE_LIMIT_WINDOW_SECONDS = int(
     os.environ.get("PUBLIC_READ_RATE_LIMIT_WINDOW_SECONDS", "60")
+)
+ONBOARDING_PUBLIC_RATE_LIMIT = int(os.environ.get("ONBOARDING_PUBLIC_RATE_LIMIT", "10"))
+ONBOARDING_PUBLIC_RATE_LIMIT_WINDOW_SECONDS = int(
+    os.environ.get("ONBOARDING_PUBLIC_RATE_LIMIT_WINDOW_SECONDS", "3600")
+)
+STAFF_ACCESS_RATE_LIMIT = int(os.environ.get("STAFF_ACCESS_RATE_LIMIT", "30"))
+STAFF_ACCESS_RATE_LIMIT_WINDOW_SECONDS = int(
+    os.environ.get("STAFF_ACCESS_RATE_LIMIT_WINDOW_SECONDS", "300")
 )
 CONTENT_SECURITY_POLICY = (
     "default-src 'self'; "
@@ -293,6 +302,39 @@ AUTH_USER_MODEL = "accounts.User"
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "dashboard"
 LOGOUT_REDIRECT_URL = "login"
+PASSWORD_RESET_TIMEOUT = int(os.environ.get("PASSWORD_RESET_TIMEOUT", "3600"))
+
+SELF_SERVICE_SIGNUP_ENABLED = (
+    os.environ.get("SELF_SERVICE_SIGNUP_ENABLED", "false").lower() == "true"
+)
+OWNER_REGISTRATION_EXPIRY_HOURS = int(os.environ.get("OWNER_REGISTRATION_EXPIRY_HOURS", "24"))
+STAFF_INVITATION_EXPIRY_HOURS = int(os.environ.get("STAFF_INVITATION_EXPIRY_HOURS", "72"))
+OPERATOR_TERMS_VERSION = os.environ.get("OPERATOR_TERMS_VERSION", "pilot-2026-09")
+OPERATOR_PRIVACY_VERSION = os.environ.get("OPERATOR_PRIVACY_VERSION", "pilot-2026-09")
+
+EMAIL_BACKEND = os.environ.get(
+    "DJANGO_EMAIL_BACKEND",
+    "django.core.mail.backends.console.EmailBackend",
+)
+EMAIL_HOST = os.environ.get("DJANGO_EMAIL_HOST", "")
+EMAIL_PORT = int(os.environ.get("DJANGO_EMAIL_PORT", "587"))
+EMAIL_HOST_USER = os.environ.get("DJANGO_EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("DJANGO_EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = os.environ.get("DJANGO_EMAIL_USE_TLS", "true").lower() == "true"
+EMAIL_USE_SSL = os.environ.get("DJANGO_EMAIL_USE_SSL", "false").lower() == "true"
+DEFAULT_FROM_EMAIL = os.environ.get("DJANGO_DEFAULT_FROM_EMAIL", "Ife <noreply@localhost>")
+STAGE11A_EMAIL_DELIVERY_APPROVED = (
+    os.environ.get("STAGE11A_EMAIL_DELIVERY_APPROVED", "false").lower() == "true"
+)
+STAGE11A_SECURITY_REVIEW_APPROVED = (
+    os.environ.get("STAGE11A_SECURITY_REVIEW_APPROVED", "false").lower() == "true"
+)
+STAGE11A_PRIVACY_LEGAL_APPROVED = (
+    os.environ.get("STAGE11A_PRIVACY_LEGAL_APPROVED", "false").lower() == "true"
+)
+STAGE11A_TRANSLATION_REVIEW_APPROVED = (
+    os.environ.get("STAGE11A_TRANSLATION_REVIEW_APPROVED", "false").lower() == "true"
+)
 
 PUBLIC_SITE_ORIGIN = os.environ.get("PUBLIC_SITE_ORIGIN", "http://localhost:8000").rstrip("/")
 PUBLIC_SUPPORT_URL = os.environ.get("PUBLIC_SUPPORT_URL", "")

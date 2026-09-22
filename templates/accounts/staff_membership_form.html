@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Manage staff access" %} · {% translate "Ife Digital Solution" %}{% endblock %}
+
+{% block content %}
+  <section class="card form-card">
+    <p class="eyebrow">{% translate "Owner control" %}</p>
+    <h1>{% translate "Manage staff access" %}</h1>
+    <p><strong>{{ membership.user.full_name }}</strong><br>{{ membership.user.email }}</p>
+    <p class="receipt-notice">{% translate "Before deactivation or branch changes, synchronize or export offline drafts on this staff member's devices. Changes apply on their next request and do not rewrite historical records." %}</p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {% for field in form %}
+        <div class="form-row">
+          {{ field.label_tag }}
+          {{ field }}
+          {{ field.errors }}
+        </div>
+      {% endfor %}
+      <div class="action-row">
+        <button class="button" type="submit">{% translate "Save access changes" %}</button>
+        <a href="{% url 'accounts:staff-access-list' %}">{% translate "Cancel" %}</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

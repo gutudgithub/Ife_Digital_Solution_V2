@@ -34,6 +34,9 @@
             {% if active_membership.can_manage_catalog %}
               <a href="{% url 'staff-entry-poster' %}">{% translate "Staff entry QR" %}</a>
             {% endif %}
+            {% if active_membership.can_manage_staff_access %}
+              <a href="{% url 'accounts:staff-access-list' %}">{% translate "Staff access" %}</a>
+            {% endif %}
             {% if active_membership.can_use_cash_sessions %}
               <a href="{% url 'cash:session-list' %}">{% translate "Cash sessions" %}</a>
             {% endif %}
@@ -58,6 +61,7 @@
               <a href="{% url 'public_profiles:staff-queue' %}">{% translate "Profile review" %}</a>
             {% endif %}
             <a href="{% url 'attendance:attendance-list' %}">{% translate "Attendance" %}</a>
+            <a href="{% url 'accounts:password-change' %}">{% translate "Change password" %}</a>
             <form method="post" action="{% url 'set_language' %}" class="language-switcher">
               {% csrf_token %}
               <input name="next" type="hidden" value="{{ request.get_full_path }}">

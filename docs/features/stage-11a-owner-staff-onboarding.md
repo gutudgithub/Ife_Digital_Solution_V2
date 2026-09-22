@@ -2,7 +2,10 @@
 
 ## Status
 
-Proposed for product-owner approval after the first controlled pilot.
+Product-owner approved and implemented behind a disabled-by-default deployment gate.
+Independent review, browser/device acceptance, production email delivery, native-language
+review, security, privacy/legal, recovery, and operating approvals remain required before
+public enablement.
 
 On 22 September 2026, the product owner selected this sequence:
 
@@ -13,7 +16,8 @@ This brief defines that next bounded stage. It reopens only the onboarding and m
 portion of the previously deferred Stage 11. Subscription plans, billing, plan enforcement,
 support administration, and unrestricted SaaS launch remain deferred.
 
-No Stage 11A implementation is authorized until the product owner approves this brief.
+The product owner approved the complete scope. The implementation does not itself approve
+public enablement or close any named human gate.
 
 ## Goal
 
@@ -537,6 +541,8 @@ observable state and safe resend path.
   without server-side tenant revalidation.
 - Protect authenticated writes with CSRF.
 - Set private/no-store response caching for account and invitation pages.
+- Limit token-page referrers to the site origin without suppressing the browser's CSRF
+  `Origin` header; ordinary account pages retain the global same-origin policy.
 - Avoid open redirects in login, verification, invitation, and reset flows.
 - Do not place credentials, business-private data, or role authority in the staff-entry QR.
 - Use generic public errors and structured safe security logs.
@@ -641,13 +647,11 @@ The rollback plan must preserve completed tenants and memberships. Disabling sel
 the primary containment action; rollback must not delete verified businesses, users,
 invitations, or lifecycle evidence.
 
-## Approval requested
+## Approval record
 
-Approve the complete Stage 11A scope above to authorize implementation after the controlled
-pilot provisioning documentation is accepted.
-
-Approval authorizes only owner registration, first-business/branch setup, staff invitations,
-membership lifecycle, password recovery, email readiness, tests, and documentation defined
-here. It does not authorize billing, plans, additional owners, ownership transfer,
-multi-business users, support impersonation, MFA, Stage 10 transfers, customer features, or
-unrestricted production launch.
+The product owner approved the complete Stage 11A scope. That approval authorizes only owner
+registration, first-business/branch setup, staff invitations, membership lifecycle, password
+recovery, email readiness, tests, and documentation defined here. It does not authorize
+billing, plans, additional owners, ownership transfer, multi-business users, support
+impersonation, MFA, Stage 10 transfers, customer features, or unrestricted production
+launch.

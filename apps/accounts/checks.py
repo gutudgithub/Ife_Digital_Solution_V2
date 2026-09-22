@@ -6,6 +6,70 @@ from django.core.exceptions import ValidationError
 
 from apps.accounts.readiness import load_recovery_attestation
 from apps.accounts.views import staff_entry_url
+from apps.public_profiles.services import public_origin
+
+
+@register(Tags.security, deploy=True)
+def stage11a_deployment_checks(
+    app_configs: object,
+    **kwargs: object,
+) -> list[Error]:
+    del app_configs, kwargs
+    if not settings.SELF_SERVICE_SIGNUP_ENABLED:
+        return []
+
+    messages: list[Error] = []
+    unsafe_backends = {
+        "django.core.mail.backends.console.EmailBackend",
+        "django.core.mail.backends.dummy.EmailBackend",
+        "django.core.mail.backends.filebased.EmailBackend",
+        "django.core.mail.backends.locmem.EmailBackend",
+    }
+    if settings.EMAIL_BACKEND in unsafe_backends:
+        messages.append(
+            Error(
+                "Self-service onboarding requires a production email backend.",
+                id="stage11a.E001",
+            )
+        )
+    if "@localhost" in settings.DEFAULT_FROM_EMAIL or "@" not in settings.DEFAULT_FROM_EMAIL:
+        messages.append(
+            Error(
+                "Configure a production sender identity for onboarding email.",
+                id="stage11a.E002",
+            )
+        )
+    try:
+        public_origin()
+    except ValidationError:
+        messages.append(
+            Error(
+                "Self-service onboarding requires a safe HTTPS public site origin.",
+                id="stage11a.E003",
+            )
+        )
+    if not settings.OPERATOR_TERMS_VERSION or not settings.OPERATOR_PRIVACY_VERSION:
+        messages.append(
+            Error(
+                "Operator terms and privacy notice versions must be configured.",
+                id="stage11a.E004",
+            )
+        )
+    approvals = (
+        settings.STAGE11A_EMAIL_DELIVERY_APPROVED,
+        settings.STAGE11A_SECURITY_REVIEW_APPROVED,
+        settings.STAGE11A_PRIVACY_LEGAL_APPROVED,
+        settings.STAGE11A_TRANSLATION_REVIEW_APPROVED,
+    )
+    if not all(approvals):
+        messages.append(
+            Error(
+                "Stage 11A email, security, privacy/legal, and translation approvals "
+                "must be recorded before enabling self-service.",
+                id="stage11a.E005",
+            )
+        )
+    return messages
 
 
 @register(Tags.security, deploy=True)

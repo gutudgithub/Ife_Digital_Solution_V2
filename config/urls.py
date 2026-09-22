@@ -7,6 +7,7 @@ from apps.businesses.views import dashboard
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("account/", include("apps.accounts.urls")),
     path(
         "login/",
         auth_views.LoginView.as_view(template_name="registration/login.html"),

@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Staff access" %} · {% translate "Ife Digital Solution" %}{% endblock %}
+
+{% block content %}
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">{% translate "Owner control" %}</p>
+      <h1>{% translate "Staff access" %}</h1>
+      <p class="muted">{% translate "Managers oversee operations, cashiers sell and manage cash sessions, and stock employees handle inventory workflows. Only owners can change access." %}</p>
+    </div>
+    <a class="button" href="{% url 'accounts:staff-invitation-create' %}">{% translate "Invite staff" %}</a>
+  </div>
+
+  <section class="card">
+    <h2>{% translate "Active and inactive staff" %}</h2>
+    <p class="receipt-notice">{% translate "Before deactivating or reassigning staff, synchronize or export any offline sale drafts on their devices. Historical records keep the original actor." %}</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{% translate "Staff" %}</th>
+            <th scope="col">{% translate "Role" %}</th>
+            <th scope="col">{% translate "Branch" %}</th>
+            <th scope="col">{% translate "Status" %}</th>
+            <th scope="col">{% translate "Action" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for membership in memberships %}
+            <tr>
+              <td>{{ membership.user.full_name }}<br><span class="muted">{{ membership.user.email }}</span></td>
+              <td>{{ membership.get_role_display }}</td>
+              <td>{{ membership.assigned_branch.name|default:"—" }}</td>
+              <td>{% if membership.is_active %}{% translate "Active" %}{% else %}{% translate "Inactive" %}{% endif %}</td>
+              <td><a href="{% url 'accounts:staff-membership-update' membership.id %}">{% translate "Manage" %}</a></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5">{% translate "No staff memberships yet." %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card section-gap">
+    <h2>{% translate "Invitations" %}</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{% translate "Invitee" %}</th>
+            <th scope="col">{% translate "Role" %}</th>
+            <th scope="col">{% translate "Branch" %}</th>
+            <th scope="col">{% translate "Status" %}</th>
+            <th scope="col">{% translate "Expires" %}</th>
+            <th scope="col">{% translate "Actions" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for invitation in invitations %}
+            <tr>
+              <td>{{ invitation.intended_full_name }}<br><span class="muted">{{ invitation.email }}</span></td>
+              <td>{{ invitation.get_intended_role_display }}</td>
+              <td>{{ invitation.assigned_branch.name|default:"—" }}</td>
+              <td>{{ invitation.get_status_display }}</td>
+              <td>{{ invitation.expires_at }}</td>
+              <td>
+                {% if invitation.status == "pending" or invitation.status == "expired" %}
+                  <div class="action-row">
+                    <form method="post" action="{% url 'accounts:staff-invitation-resend' invitation.id %}">
+                      {% csrf_token %}
+                      <button class="link-button" type="submit">{% translate "Resend" %}</button>
+                    </form>
+                    {% if invitation.status == "pending" %}
+                      <form method="post" action="{% url 'accounts:staff-invitation-revoke' invitation.id %}">
+                        {% csrf_token %}
+                        <button class="link-button" type="submit">{% translate "Revoke" %}</button>
+                      </form>
+                    {% endif %}
+                  </div>
+                {% else %}
+                  —
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6">{% translate "No staff invitations yet." %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}
