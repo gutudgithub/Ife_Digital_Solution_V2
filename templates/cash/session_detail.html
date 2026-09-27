@@ -112,7 +112,7 @@
         <p>
           <strong>
             <a href="{% url 'cash:closure-report' closure.id %}">
-              {% blocktranslate with sequence=closure.sequence %}Closure {{ sequence }}{% endblocktranslate %}
+              {% blocktranslate trimmed with sequence=closure.sequence %}Closure {{ sequence }}{% endblocktranslate %}
             </a>
           </strong>
           · {{ closure.posted_at|date:"SHORT_DATETIME_FORMAT" }}

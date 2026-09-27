@@ -6,7 +6,7 @@
 {% block content %}
   <section class="card auth-card" role="alert">
     <h1>{% translate "This link is unavailable" %}</h1>
-    <p>{% blocktranslate %}The {{ action_name }} link may be expired, revoked, already used, or incorrect.{% endblocktranslate %}</p>
+    <p>{% blocktranslate trimmed %}The {{ action_name }} link may be expired, revoked, already used, or incorrect.{% endblocktranslate %}</p>
     <p><a href="{% url 'login' %}">{% translate "Return to sign in" %}</a></p>
   </section>
 {% endblock %}

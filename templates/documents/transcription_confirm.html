@@ -16,10 +16,10 @@
         <div class="document-source section-gap">
           {% if file.media_type != "application/pdf" %}
             <a href="{% url 'documents:file-preview' transcription.document.id file.id %}" target="_blank" rel="noopener">
-              <img src="{% url 'documents:file-preview' transcription.document.id file.id %}" alt="{% blocktranslate with number=file.position %}Source file {{ number }}{% endblocktranslate %}">
+              <img src="{% url 'documents:file-preview' transcription.document.id file.id %}" alt="{% blocktranslate trimmed with number=file.position %}Source file {{ number }}{% endblocktranslate %}">
             </a>
           {% endif %}
-          <a href="{% url 'documents:file-download' transcription.document.id file.id %}">{% blocktranslate with number=file.position %}Open source file {{ number }}{% endblocktranslate %}</a>
+          <a href="{% url 'documents:file-download' transcription.document.id file.id %}">{% blocktranslate trimmed with number=file.position %}Open source file {{ number }}{% endblocktranslate %}</a>
         </div>
       {% endfor %}
     </aside>

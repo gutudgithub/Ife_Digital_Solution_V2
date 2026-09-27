@@ -29,9 +29,9 @@
         {% for indicator in page.verifications %}
           <li>
             <strong>{{ indicator.label }}</strong>
-            · {% blocktranslate with reviewed=indicator.reviewed_on %}Reviewed {{ reviewed }}{% endblocktranslate %}
+            · {% blocktranslate trimmed with reviewed=indicator.reviewed_on %}Reviewed {{ reviewed }}{% endblocktranslate %}
             {% if indicator.expires_on %}
-              · {% blocktranslate with expiry=indicator.expires_on %}Expires {{ expiry }}{% endblocktranslate %}
+              · {% blocktranslate trimmed with expiry=indicator.expires_on %}Expires {{ expiry }}{% endblocktranslate %}
             {% endif %}
           </li>
         {% endfor %}

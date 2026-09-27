@@ -168,7 +168,7 @@
       <p>
         {% translate "Operational net result is an internal operational measure, not statutory net profit, a tax return, or certified financial statements. It excludes payroll, depreciation, financing, tax, accrual, and owner-drawing classifications." %}
       </p>
-      <p>{% blocktranslate with version=report.formula_version %}Formula version: {{ version }}.{% endblocktranslate %}</p>
+      <p>{% blocktranslate trimmed with version=report.formula_version %}Formula version: {{ version }}.{% endblocktranslate %}</p>
     </aside>
   {% endif %}
 {% endblock %}

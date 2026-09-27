@@ -35,12 +35,12 @@
         <article class="document-source">
           {% if file.media_type != "application/pdf" and file.scan_status == "clean" and not file.purged_at %}
             <a href="{% url 'documents:file-preview' document.id file.id %}">
-              <img src="{% url 'documents:file-preview' document.id file.id %}" alt="{% blocktranslate with number=file.position %}Source file {{ number }} preview{% endblocktranslate %}">
+              <img src="{% url 'documents:file-preview' document.id file.id %}" alt="{% blocktranslate trimmed with number=file.position %}Source file {{ number }} preview{% endblocktranslate %}">
             </a>
           {% else %}
             <div class="document-source__placeholder">{{ file.media_type }}</div>
           {% endif %}
-          <p><strong>{% blocktranslate with number=file.position %}File {{ number }}{% endblocktranslate %}</strong></p>
+          <p><strong>{% blocktranslate trimmed with number=file.position %}File {{ number }}{% endblocktranslate %}</strong></p>
           <p class="muted">{{ file.original_name }} · {{ file.size }} bytes</p>
           <p>{{ file.get_scan_status_display }}{% if file.scan_engine %} · {{ file.scan_engine }}{% endif %}</p>
           {% if file.purge_reason %}<p>{{ file.get_purge_reason_display }}</p>{% endif %}
@@ -58,7 +58,7 @@
       <article class="history-entry section-gap">
         <div class="page-heading">
           <div>
-            <h3>{% blocktranslate with number=transcription.attempt_number %}Attempt {{ number }}{% endblocktranslate %}</h3>
+            <h3>{% blocktranslate trimmed with number=transcription.attempt_number %}Attempt {{ number }}{% endblocktranslate %}</h3>
             <p>{{ transcription.get_status_display }}</p>
             {% if transcription.return_reason %}<p class="errorlist">{{ transcription.return_reason }}</p>{% endif %}
             {% if transcription.cancellation_reason %}<p><strong>{% translate "Cancellation reason" %}:</strong> {{ transcription.cancellation_reason }}</p>{% endif %}

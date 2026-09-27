@@ -114,6 +114,21 @@ class OwnerRegistrationViewTests(TestCase):
             status_code=202,
         )
 
+    @override_settings(PUBLIC_SITE_ORIGIN="invalid-origin")
+    def test_invalid_public_origin_keeps_recoverable_registration(self) -> None:
+        response = self.client.post(
+            reverse("accounts:owner-registration"),
+            self.payload,
+        )
+
+        self.assertEqual(response.status_code, 202)
+        self.assertEqual(OwnerRegistration.objects.count(), 1)
+        self.assertContains(
+            response,
+            "If the address can be registered",
+            status_code=202,
+        )
+
     @override_settings(
         ONBOARDING_PUBLIC_RATE_LIMIT=1,
         ONBOARDING_PUBLIC_RATE_LIMIT_WINDOW_SECONDS=300,
@@ -213,6 +228,61 @@ class StaffAccessViewTests(TestCase):
         assert invitation.created_membership is not None
         self.assertEqual(invitation.created_membership.role, MembershipRole.CASHIER)
         self.assertEqual(invitation.created_membership.assigned_branch, self.branch)
+
+    @override_settings(PUBLIC_SITE_ORIGIN="invalid-origin")
+    def test_invalid_public_origin_keeps_recoverable_invitation(self) -> None:
+        self.client.force_login(self.owner_user)
+
+        response = self.client.post(
+            reverse("accounts:staff-invitation-create"),
+            {
+                "full_name": "Cashier Origin",
+                "email": "cashier-origin@example.com",
+                "role": MembershipRole.CASHIER,
+                "assigned_branch": self.branch.id,
+                "owner_note": "",
+            },
+            follow=True,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(StaffInvitation.objects.count(), 1)
+        self.assertContains(
+            response,
+            "The invitation was recorded, but email delivery failed.",
+        )
+
+    @override_settings(PUBLIC_SITE_ORIGIN="invalid-origin")
+    def test_invalid_public_origin_keeps_recoverable_resent_invitation(self) -> None:
+        self.client.force_login(self.owner_user)
+        self.client.post(
+            reverse("accounts:staff-invitation-create"),
+            {
+                "full_name": "Cashier Resend",
+                "email": "cashier-resend@example.com",
+                "role": MembershipRole.CASHIER,
+                "assigned_branch": self.branch.id,
+                "owner_note": "",
+            },
+        )
+        invitation = StaffInvitation.objects.get()
+        original_digest = invitation.token_digest
+
+        response = self.client.post(
+            reverse(
+                "accounts:staff-invitation-resend",
+                args=(invitation.id,),
+            ),
+            follow=True,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        invitation.refresh_from_db()
+        self.assertNotEqual(invitation.token_digest, original_digest)
+        self.assertContains(
+            response,
+            "Email delivery failed. The previous link is invalid.",
+        )
 
     def test_manager_cannot_open_staff_management(self) -> None:
         self.client.force_login(self.manager_user)

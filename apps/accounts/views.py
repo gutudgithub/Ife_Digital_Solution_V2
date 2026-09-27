@@ -157,7 +157,7 @@ def owner_registration(request: HttpRequest) -> HttpResponse:
                     registration=submission.registration,
                     raw_token=submission.raw_token,
                 )
-            except (OSError, smtplib.SMTPException):
+            except (OSError, smtplib.SMTPException, ValidationError):
                 _delivery_failure(event="owner_verification_email_failed", request=request)
         return render(
             request,
@@ -295,7 +295,7 @@ def staff_invitation_create(request: HttpRequest) -> HttpResponse:
                     invitation=submission.invitation,
                     raw_token=submission.raw_token,
                 )
-            except (OSError, smtplib.SMTPException):
+            except (OSError, smtplib.SMTPException, ValidationError):
                 _delivery_failure(event="staff_invitation_email_failed", request=request)
                 messages.warning(
                     request,
@@ -340,7 +340,7 @@ def staff_invitation_resend(
                 invitation=submission.invitation,
                 raw_token=submission.raw_token,
             )
-        except (OSError, smtplib.SMTPException):
+        except (OSError, smtplib.SMTPException, ValidationError):
             _delivery_failure(event="staff_invitation_resend_failed", request=request)
             messages.error(request, _("Email delivery failed. The previous link is invalid."))
         else:
