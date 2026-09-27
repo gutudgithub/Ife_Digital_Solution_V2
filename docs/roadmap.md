@@ -25,7 +25,7 @@ operational notes, and independent Claude review.
 | 8 | Document capture and human-confirmed digitization | Product-owner approved and implemented; independent review and production policy gates remain |
 | 9 | Offline PWA and synchronization | Stage 9A approved and implemented; independent review and pilot gates remain |
 | 10 | Multi-branch transfers and consolidated control | Deferred for this round by the product owner; no transfer workflow is authorized |
-| 11 | SaaS plans, onboarding, support, and administration | Deferred for this round by the product owner; no subscription workflow is authorized |
+| 11 | SaaS plans, onboarding, support, and administration | Stage 11A owner/staff onboarding is product-owner approved and implemented behind a disabled-by-default deployment gate; billing, plans, and support administration remain deferred |
 | 12 | Pilot-ready catalog, payments, localization, accessibility, security, and recovery | Product-owner approved and implemented; automated verification and human pilot gates remain |
 | 13 | Controlled production launch | Planned; legal, privacy, operations, and acceptance gates must be approved |
 
@@ -81,15 +81,22 @@ movement, receipt creation, document capture, attendance, stock counts, expenses
 profile workflows. Independent review, HTTPS, operator training, provisional-note process
 approval, and native-language review remain gates.
 
-Stages 10 and 11 are deferred for this delivery round. The controlled pilot must use one
-active operating branch and must not depend on stock transfers, consolidated transfer
-control, subscription billing, self-service onboarding, or SaaS-plan suspension.
+Stage 10 remains deferred. Stage 11 is split: the first controlled pilot may remain
+administrator-provisioned, while the approved and implemented Stage 11A slice provides
+verified owner registration, first-business/branch creation, owner-managed staff
+invitations, membership lifecycle, and password recovery behind a disabled-by-default
+deployment gate. Subscription billing, plans, support administration, additional owners,
+ownership transfer, and unrestricted SaaS launch remain deferred.
 
 The approved Stage 12 brief combines the remaining pre-pilot gates with optional sanitized
 product images, responsive internal/public catalog cards, an accessible online sale picker,
 a branch Telebirr merchant QR that retains manual reference evidence, and a credential-free
 staff login QR. It does not add Telebirr APIs, public ordering, provider verification,
 native apps, or unrestricted production launch.
+
+The first controlled-pilot business, branch, owner, and staff accounts are created through
+the documented platform-administrator procedure. `seed_demo` remains debug-only and is not a
+production provisioning path.
 
 Customer ordering, delivery, professional services, AI, payroll, and statutory employment
 administration remain excluded.

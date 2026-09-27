@@ -17,6 +17,13 @@ Runtime configuration is supplied through environment variables:
 | `POSTGRES_PORT` | database port |
 | `PUBLIC_SITE_ORIGIN` | canonical public HTTPS origin used in links and QR payloads |
 | `PUBLIC_SUPPORT_URL` | optional HTTPS support link shown on public pages |
+| `SELF_SERVICE_SIGNUP_ENABLED` | deployment switch for verified owner registration; defaults off |
+| `OWNER_REGISTRATION_EXPIRY_HOURS` | lifetime of one owner-verification link |
+| `STAFF_INVITATION_EXPIRY_HOURS` | lifetime of one staff-invitation link |
+| `ONBOARDING_PUBLIC_RATE_LIMIT`, `STAFF_ACCESS_RATE_LIMIT` | bounded onboarding and owner-access write limits |
+| `DJANGO_EMAIL_*`, `DJANGO_DEFAULT_FROM_EMAIL` | production mail transport and sender identity |
+| `OPERATOR_TERMS_VERSION`, `OPERATOR_PRIVACY_VERSION` | accepted operator notice versions recorded at registration |
+| `STAGE11A_*_APPROVED` | email-delivery, security, privacy/legal, and translation enablement gates |
 | `DOCUMENT_STORAGE_BACKEND` | `filesystem` for local development or `s3` for production |
 | `DOCUMENT_S3_*` | private bucket, endpoint, region, and least-privilege credentials |
 | `DOCUMENT_SCANNER_BACKEND` | deterministic local scanner or production ClamAV adapter |
@@ -146,9 +153,51 @@ assessment, rollback procedures, and post-incident review. Pilot onboarding must
 support hours, training, feedback capture, and a safe path back to manual operations.
 The complete controlled-pilot, fallback, incident, rollback, account-recovery, and go/no-go
 procedure is in `docs/stage-12-pilot-runbook.md`.
+The first pilot's administrator-only business, branch, owner, and staff account setup is in
+`docs/pilot-account-provisioning.md`. `seed_demo` must not be used for production
+provisioning.
 Native-speaker review requirements and in-context scenarios are in
 `docs/stage-12-translation-review.md`; untranslated catalog entries intentionally fall back to
 English until that gate is complete.
+
+## Owner onboarding and staff-access operations
+
+- Keep `SELF_SERVICE_SIGNUP_ENABLED=false` for administrator-provisioned pilots. Enabling it
+  exposes `/account/register/`; it does not publish the new business or grant platform-admin
+  access.
+- Before enabling, configure the exact HTTPS `PUBLIC_SITE_ORIGIN`, a production SMTP backend,
+  a verified sender identity, current operator terms/privacy versions, shared rate limiting,
+  and all four `STAGE11A_*_APPROVED` gates. `python manage.py check --deploy` rejects unsafe
+  email, origin, notice, or approval configuration.
+- Test delivery to controlled addresses and verify verification, invitation, and password
+  reset links open only on the approved host. Console, dummy, file, and in-memory email
+  backends are development-only.
+- Token-bearing pages send only the site origin as referrer; ordinary account forms use the
+  global same-origin policy so browser CSRF origin checks remain enforceable.
+- A repeated registration with the same pending email and password rotates the verification
+  token. The earlier link becomes invalid. Invitation resend behaves the same way.
+- Email failure never activates authority. Restore mail delivery, then resubmit registration
+  or use the owner's invitation resend action. Never copy raw links into logs or support
+  notes.
+- Owners manage manager, cashier, and stock-employee access at `/account/staff/`. Cashier and
+  stock-employee roles require an active branch in the same business. Owner memberships,
+  ownership transfer, and additional owners remain outside this workflow.
+- Before role, branch, or activation changes, synchronize or export offline sale drafts.
+  Access changes preserve historical actor records and append lifecycle evidence.
+- To contain onboarding abuse, disable self-service registration, keep login and existing
+  accounts available, preserve lifecycle/security logs, and investigate using keyed email
+  digests rather than raw tokens.
+- Administrative recovery remains available for verified exceptional cases. Record the
+  named operator, target account, safe reason, and result without passwords or reset links:
+
+  ```bash
+  python manage.py record_administrative_recovery \
+    --actor-email platform-admin@example.com \
+    --target-email owner@example.com \
+    --membership-id <membership-uuid> \
+    --reason "Identity verified through approved procedure" \
+    --outcome completed
+  ```
 
 ## Catalog and Telebirr media operations
 

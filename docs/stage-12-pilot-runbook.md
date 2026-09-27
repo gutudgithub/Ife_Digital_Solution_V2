@@ -45,6 +45,11 @@ not perform or approve the human work.
 9. Print the manual transaction sheet, provisional offline-note procedure, support contacts,
    incident contacts, and rollback checklist.
 
+Create the pilot business, branch, owner, and staff through
+`docs/pilot-account-provisioning.md`. Do not use `seed_demo` in production. Stage 11A
+self-service remains disabled by default and may be enabled only after its email-delivery,
+security, privacy/legal, translation, recovery, and operating gates are evidenced.
+
 ## Operator golden path
 
 1. Owner signs in from the staff-entry QR and verifies the expected HTTPS host.
@@ -121,11 +126,11 @@ not perform or approve the human work.
 
 ## Account recovery
 
-The controlled pilot has no self-service password-reset workflow. A named administrator must
-verify the staff member through the approved out-of-band procedure, reset access through the
-standard Django administration boundary, require a new unique password, revoke exposed
-sessions when necessary, and record the administrative action. Never send passwords, session
-tokens, or reset links through an unapproved channel.
+Operators may use the generic email password-reset workflow when production email delivery
+and identity procedures are approved. A named administrator must handle exceptional recovery
+through the approved out-of-band process, revoke exposed sessions when necessary, and record
+the administrative action. Never send passwords, session tokens, or reset links through an
+unapproved channel.
 
 ## Recovery evidence
 

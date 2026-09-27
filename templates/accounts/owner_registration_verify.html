@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Verify owner account" %} · {% translate "Ife Digital Solution" %}{% endblock %}
+
+{% block content %}
+  <section class="card auth-card">
+    <p class="eyebrow">{% translate "Email verified" %}</p>
+    <h1>{% translate "Create your business" %}</h1>
+    <dl class="receipt-meta">
+      <div><dt>{% translate "Owner" %}</dt><dd>{{ registration.user.full_name }}</dd></div>
+      <div><dt>{% translate "Business" %}</dt><dd>{{ registration.requested_business_name }}</dd></div>
+      <div><dt>{% translate "First branch" %}</dt><dd>{{ registration.requested_branch_name }}</dd></div>
+    </dl>
+    <form method="post">
+      {% csrf_token %}
+      <button class="button" type="submit">{% translate "Create business and continue" %}</button>
+    </form>
+  </section>
+{% endblock %}

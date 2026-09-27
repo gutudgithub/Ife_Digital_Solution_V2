@@ -20,5 +20,9 @@
       {% endfor %}
       <button class="button" type="submit">{% translate "Sign in" %}</button>
     </form>
+    <p><a href="{% url 'accounts:password-reset' %}">{% translate "Forgot your password?" %}</a></p>
+    {% if self_service_signup_enabled %}
+      <p><a href="{% url 'accounts:owner-registration' %}">{% translate "Create a business owner account" %}</a></p>
+    {% endif %}
   </section>
 {% endblock %}

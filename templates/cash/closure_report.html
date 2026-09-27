@@ -11,7 +11,7 @@
         <h1>{% translate "Cash close report" %}</h1>
         <p class="muted">
           {{ closure.branch.name }} · {{ closure.session.business_date }}
-          · {% blocktranslate with sequence=closure.sequence %}Closure {{ sequence }}{% endblocktranslate %}
+          · {% blocktranslate trimmed with sequence=closure.sequence %}Closure {{ sequence }}{% endblocktranslate %}
         </p>
       </div>
       <button class="button print-hidden" type="button" data-print-page>{% translate "Print" %}</button>

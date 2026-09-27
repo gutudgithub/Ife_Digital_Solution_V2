@@ -48,6 +48,8 @@ implemented Stage 8 private-document, Stage 9A offline-sales, and Stage 12 pre-p
 - CSP, security headers, shared-cache rate-limit controls, dependency/container scanning,
   restore attestations, and strict pre-pilot readiness checks;
 - English, Amharic, and Afaan Oromoo locale configuration;
+- deployment-gated verified owner registration, first-business setup, owner-managed staff
+  invitations and access changes, password change, and email password reset;
 - PostgreSQL-compatible settings, Docker Compose, CI, and pre-commit checks.
 
 Customer and loyalty work remains deferred. Broader offline workflows, multi-branch
@@ -137,6 +139,9 @@ corrections are listed at `/sales/returns/`. Owner/manager performance intellige
 capture and review is at `/documents/`.
 The bounded offline cashier workflow is at `/offline/sales/`; visit it online before testing
 an outage.
+Owner self-registration is at `/account/register/` only when
+`SELF_SERVICE_SIGNUP_ENABLED=true`. It is disabled by default. Owners manage manager,
+cashier, and stock-employee invitations at `/account/staff/`.
 
 ## Local setup with PostgreSQL and Docker
 
@@ -183,6 +188,8 @@ python manage.py check --deploy
 - [Security and privacy](docs/security-privacy.md)
 - [Operations](docs/operations.md)
 - [Owner-to-cashier operating guide](docs/operating-guide.md)
+- [Controlled-pilot account provisioning](docs/pilot-account-provisioning.md)
+- [Stage 11A owner and staff onboarding](docs/features/stage-11a-owner-staff-onboarding.md)
 - [Roadmap](docs/roadmap.md)
 - [Claude review guide](docs/claude-review-guide.md)
 - [Architecture decisions](docs/decisions/)

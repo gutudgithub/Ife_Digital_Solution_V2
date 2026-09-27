@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Accept staff invitation" %} · {% translate "Ife Digital Solution" %}{% endblock %}
+
+{% block content %}
+  <section class="card auth-card">
+    <p class="eyebrow">{% translate "Staff invitation" %}</p>
+    <h1>{% translate "Join the business" %}</h1>
+    <dl class="receipt-meta">
+      <div><dt>{% translate "Business" %}</dt><dd>{{ invitation.business.name }}</dd></div>
+      <div><dt>{% translate "Name" %}</dt><dd>{{ invitation.intended_full_name }}</dd></div>
+      <div><dt>{% translate "Role" %}</dt><dd>{{ invitation.get_intended_role_display }}</dd></div>
+      <div><dt>{% translate "Branch" %}</dt><dd>{{ invitation.assigned_branch.name|default:"—" }}</dd></div>
+    </dl>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {% for field in form %}
+        <div class="form-row">
+          {{ field.label_tag }}
+          {{ field }}
+          {{ field.errors }}
+        </div>
+      {% endfor %}
+      <button class="button" type="submit">{% translate "Choose password and join" %}</button>
+    </form>
+  </section>
+{% endblock %}

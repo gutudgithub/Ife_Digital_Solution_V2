@@ -13,7 +13,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from apps.accounts.checks import stage12_deployment_checks
+from apps.accounts.checks import stage11a_deployment_checks, stage12_deployment_checks
 from apps.accounts.models import User
 from apps.accounts.readiness import load_recovery_attestation
 from apps.accounts.views import staff_entry_url
@@ -203,3 +203,47 @@ class RecoveryReadinessTests(TestCase):
 
         self.assertEqual(attestation.approved_by, "Pilot owner")
         self.assertFalse([message for message in messages if message.is_serious()])
+
+
+class OnboardingReadinessTests(TestCase):
+    @override_settings(SELF_SERVICE_SIGNUP_ENABLED=False)
+    def test_disabled_self_service_adds_no_onboarding_deploy_errors(self) -> None:
+        self.assertEqual(stage11a_deployment_checks(None), [])
+
+    @override_settings(
+        SELF_SERVICE_SIGNUP_ENABLED=True,
+        EMAIL_BACKEND="django.core.mail.backends.console.EmailBackend",
+        DEFAULT_FROM_EMAIL="Ife <noreply@localhost>",
+        PUBLIC_SITE_ORIGIN="http://retail.example.test",
+        STAGE11A_EMAIL_DELIVERY_APPROVED=False,
+        STAGE11A_SECURITY_REVIEW_APPROVED=False,
+        STAGE11A_PRIVACY_LEGAL_APPROVED=False,
+        STAGE11A_TRANSLATION_REVIEW_APPROVED=False,
+    )
+    def test_enabled_self_service_requires_email_origin_and_human_approvals(self) -> None:
+        identifiers = {message.id for message in stage11a_deployment_checks(None)}
+
+        self.assertEqual(
+            identifiers,
+            {
+                "stage11a.E001",
+                "stage11a.E002",
+                "stage11a.E003",
+                "stage11a.E005",
+            },
+        )
+
+    @override_settings(
+        SELF_SERVICE_SIGNUP_ENABLED=True,
+        EMAIL_BACKEND="django.core.mail.backends.smtp.EmailBackend",
+        DEFAULT_FROM_EMAIL="Ife <noreply@retail.example.test>",
+        PUBLIC_SITE_ORIGIN="https://retail.example.test",
+        OPERATOR_TERMS_VERSION="terms-v1",
+        OPERATOR_PRIVACY_VERSION="privacy-v1",
+        STAGE11A_EMAIL_DELIVERY_APPROVED=True,
+        STAGE11A_SECURITY_REVIEW_APPROVED=True,
+        STAGE11A_PRIVACY_LEGAL_APPROVED=True,
+        STAGE11A_TRANSLATION_REVIEW_APPROVED=True,
+    )
+    def test_complete_onboarding_configuration_passes(self) -> None:
+        self.assertEqual(stage11a_deployment_checks(None), [])
