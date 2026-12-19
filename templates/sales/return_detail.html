@@ -75,8 +75,8 @@
               <td>ETB {{ line.original_selling_unit_price|floatformat:2 }}</td>
               <td>ETB {{ line.refund_line_total|floatformat:2 }}</td>
               {% if can_view_sale_cost and sale_return.status != "draft" %}
-                <td>ETB {{ line.original_assigned_inventory_unit_cost|floatformat:6 }}</td>
-                <td>ETB {{ line.inventory_value_delta|floatformat:6 }}</td>
+                <td>ETB {{ line.original_assigned_inventory_unit_cost|floatformat:2 }}</td>
+                <td>ETB {{ line.inventory_value_delta|floatformat:2 }}</td>
               {% endif %}
             </tr>
           {% endfor %}

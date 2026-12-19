@@ -64,7 +64,7 @@
       <p><strong>{% translate "Positive-variance lines" %}:</strong> {{ approval.positive_variance_line_count }}</p>
       <p><strong>{% translate "Negative-variance lines" %}:</strong> {{ approval.negative_variance_line_count }}</p>
       <p><strong>{% translate "Zero-variance lines" %}:</strong> {{ approval.zero_variance_line_count }}</p>
-      <p><strong>{% translate "Signed inventory-value adjustment" %}:</strong> ETB {{ approval.total_inventory_value_adjustment|floatformat:6 }}</p>
+      <p><strong>{% translate "Signed inventory-value adjustment" %}:</strong> ETB {{ approval.total_inventory_value_adjustment|floatformat:2 }}</p>
       <p><strong>{% translate "Evidence checksum" %}:</strong> <code>{{ approval.evidence_checksum }}</code></p>
       {% if reversal %}
         <h3>{% translate "Reversal evidence" %}</h3>
@@ -98,8 +98,8 @@
                 <td>{{ row.line.system_quantity_snapshot|floatformat:"-3" }} {{ row.line.get_stock_unit_snapshot_display }}</td>
                 <td>{{ row.line.physical_quantity|floatformat:"-3" }} {{ row.line.get_stock_unit_snapshot_display }}</td>
                 <td>{{ row.line.variance_quantity|floatformat:"-3" }} {{ row.line.get_stock_unit_snapshot_display }}</td>
-                <td>{% if row.line.assigned_count_adjustment_unit_cost is not None %}ETB {{ row.line.assigned_count_adjustment_unit_cost|floatformat:6 }}{% else %}—{% endif %}</td>
-                <td>{% if row.value_adjustment is not None %}ETB {{ row.value_adjustment|floatformat:6 }}{% else %}—{% endif %}</td>
+                <td>{% if row.line.assigned_count_adjustment_unit_cost is not None %}ETB {{ row.line.assigned_count_adjustment_unit_cost|floatformat:2 }}{% else %}—{% endif %}</td>
+                <td>{% if row.value_adjustment is not None %}ETB {{ row.value_adjustment|floatformat:2 }}{% else %}—{% endif %}</td>
                 <td>{{ row.line.variance_explanation|default:"—" }}</td>
               </tr>
             {% endfor %}

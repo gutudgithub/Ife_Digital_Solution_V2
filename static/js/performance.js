@@ -9,10 +9,10 @@
     const start = new Date(end + "T00:00:00Z");
     start.setUTCDate(start.getUTCDate() - Number(button.dataset.days) + 1);
     const date = start.toISOString().slice(0, 10);
-    button.setAttribute("aria-pressed", form.start_date.value === date && form.end_date.value === end);
+    button.setAttribute("aria-pressed", form.elements.namedItem("start_date").value === date && form.elements.namedItem("end_date").value === end);
     button.onclick = () => {
-      form.start_date.value = date;
-      form.end_date.value = end;
+      form.elements.namedItem("start_date").value = date;
+      form.elements.namedItem("end_date").value = end;
       form.bucket.value = button.dataset.days === "365" ? "monthly" :
         button.dataset.days === "90" ? "weekly" : "daily";
       form.requestSubmit();
@@ -96,7 +96,8 @@
     const format = new Intl.NumberFormat("en", {notation:"compact",maximumSignificantDigits:4});
     const tick = n => format.format(n) + (mode === "rates" ? "%" : "");
     left = flat || !nums.length ? 30 : Math.max(44, 16+7*Math.max(tick(high*unit).length,tick(low*unit).length));
-    right = width - 29;
+    right = width - 40;
+    left = Math.max(left,40);
     top = 15;
     bottom = height - 33;
     x = i => left + (right-left)*(last ? i/last : .5);
@@ -107,13 +108,14 @@
       element(svg,"line",{x1:left,x2:right,y1:cy,y2:cy,stroke:j ? "#e4ecea" : "#acbfbb"});
       element(svg,"text",{x:left-9,y:cy+4,"text-anchor":"end"},tick(j*unit));
     }
-    const count = Math.min(last,Math.max(1,Math.floor((right-left)/85)));
-    for (let j=0;j<=count;j++) {
-      const i = count ? Math.round(j*last/count) : 0;
+    // Keep ticks aligned with real buckets, using a single interval.
+    const slots = Math.max(1,Math.floor((right-left)/90));
+    const stride = Math.max(1,slots < 3 && last > slots ? last : Math.ceil(last/slots));
+    for (let i=last%stride;i<=last;i+=stride) {
       const day = points[i].label.slice(0,10);
       const label = new Date(day+"T00:00:00Z").toLocaleDateString(document.documentElement.lang,
         {timeZone:"UTC",day:"numeric",month:"short"});
-      element(svg,"text",{x:count ? left+(right-left)*j/count : x(i),y:height-8,"text-anchor":count && j===count?"end":count && j===0?"start":"middle"},label);
+      element(svg,"text",{x:x(i),y:height-8,"text-anchor":"middle"},label);
     }
     series.forEach(({color,values},s) => {
       let path="";

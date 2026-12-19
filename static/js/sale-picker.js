@@ -22,15 +22,31 @@
     return BigInt(whole + fraction.padEnd(digits, "0"));
   }
   const branch=document.querySelector("#id_branch");
-  const stock = new Map(JSON.parse(document.querySelector("#branch-stock").textContent).map(([b,v,q])=>[b+":"+v,q]));
+  const readStock = page => new Map(JSON.parse(page.querySelector("#branch-stock").textContent).map(([b,v,q])=>[b+":"+v,q]));
+  let stock=readStock(document);
+  const help=picker.querySelector("[data-stock-help]");
+  const reload=picker.querySelector("[data-reload-stock]");
+  const status=picker.querySelector("[data-sale-picker-status]");
+  reload.addEventListener("click",async()=>{
+    reload.disabled=true;
+    try {
+      const response=await fetch(location.href,{cache:"no-store",mode:"same-origin"});
+      if(!response.ok || response.redirected)throw Error();
+      const page=new DOMParser().parseFromString(await response.text(),"text/html");
+      stock=readStock(page);
+      refreshStock();
+      status.textContent=status.dataset.ready;
+    }catch{status.textContent=status.dataset.failed}
+    finally{reload.disabled=false}
+  });
   const notice=basket.querySelector("[data-stock-alert]");
   function refreshStock(){
     for(const [id,b] of choices){
       let label=b.querySelector("[data-stock]");
       if(!label){label=document.createElement("small");label.dataset.stock="";b.append(label)}
       const q=stock.get(branch.value+":"+id)||"0";
-      b.disabled=Boolean(branch.value) && !scaled(q,3);
-      label.textContent=branch.value ? " · "+(b.disabled ? notice.dataset.none : notice.dataset.left+" "+(q.includes(".")?q.replace(/0+$/,"").replace(/\.$/,""):q)) : "";
+      b.classList.toggle("unavailable",Boolean(branch.value) && !scaled(q,3));
+      label.textContent=branch.value ? " · "+(b.classList.contains("unavailable") ? notice.dataset.none : notice.dataset.left+" "+(q.includes(".")?q.replace(/0+$/,"").replace(/\.$/,""):q)) : "";
     }
     update();
   }
@@ -63,10 +79,17 @@
     const problems=[];
     if(branch.value)for(const [id,qty] of requested){
       const q=stock.get(branch.value+":"+id)||"0";
-      if(qty>scaled(q,3))problems.push((choices.get(id)?.dataset.salePickerLabel||"")+" · "+notice.dataset.left+" "+q);
+      if(qty>scaled(q,3))problems.push((choices.get(id)?.dataset.salePickerLabel||"")+" · "+notice.dataset.left+" "+(q.includes(".")?q.replace(/0+$/,"").replace(/\.$/,""):q));
     }
+    help.hidden=!problems.length && !(choices.size && [...choices.values()].every(b=>b.classList.contains("unavailable")));
     notice.hidden=!problems.length;
     notice.textContent=problems.join(" / ");
+    for(const [id,b] of choices){
+      const qty=requested.get(id)||0n;
+      let count=b.querySelector("[data-selected]");
+      if(!count){count=document.createElement("b");count.dataset.selected="";b.append(count)}
+      count.textContent=qty ? " ✓ × "+(qty/1000n)+(qty%1000n?"."+String(qty%1000n).padStart(3,"0").replace(/0+$/,""):"") : "";
+    }
     basket.querySelector("[type=submit]").disabled = !items || problems.length>0;
   }
   function step(amount, delta) {
@@ -121,6 +144,7 @@
   function choose(button) {
     const id = button.dataset.salePickerVariant;
     const existing = lines().find(line => active(line) === id);
+    if(!existing && !choices.has(id))return;
     const line = existing || lines().find(line => line.hidden) || addLine();
     const amount = field(line, "quantity");
     if (existing) step(amount, 1000n);

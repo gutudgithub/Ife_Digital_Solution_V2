@@ -10662,3 +10662,15 @@ msgstr "ዝውውሮች"
 
 msgid "Use a recovery code"
 msgstr "የመልሶ ማግኛ ኮድ ይጠቀሙ"
+
+msgid "Add stock before saving this sale."
+msgstr "ይህን ሽያጭ ከማስቀመጥዎ በፊት ክምችት ያክሉ።"
+
+msgid "Refresh stock"
+msgstr "ክምችቱን ያድሱ"
+
+msgid "Could not refresh stock. Try again."
+msgstr "ክምችቱን ማደስ አልተቻለም። እንደገና ይሞክሩ።"
+
+msgid "Stock refreshed."
+msgstr "ክምችቱ ታድሷል።"

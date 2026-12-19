@@ -10662,3 +10662,15 @@ msgstr "Dabarsawwan"
 
 msgid "Use a recovery code"
 msgstr "Koodii deebisanii argachuu fayyadamaa"
+
+msgid "Add stock before saving this sale."
+msgstr "Gurgurtaa kana ol kaaʼuu dura meeshaa kuusaatti dabalaa."
+
+msgid "Refresh stock"
+msgstr "Kuusaa haaromsi"
+
+msgid "Could not refresh stock. Try again."
+msgstr "Kuusaa haaromsuun hin dandaʼamne. Irra deebiʼaa yaalaa."
+
+msgid "Stock refreshed."
+msgstr "Kuusaan haaromeera."

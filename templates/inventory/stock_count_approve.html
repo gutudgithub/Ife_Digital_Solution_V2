@@ -16,7 +16,7 @@
     <p><strong>{% translate "Positive-variance lines" %}:</strong> {{ summary.positive_variance_line_count }}</p>
     <p><strong>{% translate "Negative-variance lines" %}:</strong> {{ summary.negative_variance_line_count }}</p>
     <p><strong>{% translate "Zero-variance lines" %}:</strong> {{ summary.zero_variance_line_count }}</p>
-    <p><strong>{% translate "Signed inventory-value adjustment" %}:</strong> ETB {{ summary.total_inventory_value_adjustment|floatformat:6 }}</p>
+    <p><strong>{% translate "Signed inventory-value adjustment" %}:</strong> ETB {{ summary.total_inventory_value_adjustment|floatformat:2 }}</p>
     <form method="post">
       {% csrf_token %}
       {% include "includes/form_fields.html" with form=form %}

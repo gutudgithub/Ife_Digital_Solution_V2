@@ -46,7 +46,7 @@
               <td>{{ line.sku_snapshot }}</td>
               <td>{{ line.receipt.branch.name }}</td>
               <td>{{ line.received_quantity }} {{ line.unit_snapshot }}</td>
-              <td>ETB {{ line.unit_cost|floatformat:6 }}</td>
+              <td>ETB {{ line.unit_cost|floatformat:2 }}</td>
               <td>ETB {{ line.line_total|floatformat:2 }}</td>
             </tr>
           {% empty %}

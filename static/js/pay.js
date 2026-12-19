@@ -8,9 +8,14 @@
   const chips = get(".pay-chips");
   const methods = form.querySelectorAll("[name=payment_method]");
   const bar = document.querySelector(".pay-switch");
-  const scan = document.querySelector("[data-scan]");
+  const scan = bar.querySelector('[data-mode="scan"]');
+  const qr = get('[name=payment_method][value="static_qr"]');
   const cashOption = get('[value="cash"][name=payment_method]');
   let manual = get('[name=payment_method]:checked:not([value=cash])') || get('[value="static_qr"]');
+  if(scan){
+    qr.closest("label").hidden=true;
+    if(manual===qr)manual=get('[name=payment_method][value="telebirr"]');
+  }
   let saving = false;
   function cents(value) {
     const match = /^(\d{1,16})(?:[.,](\d{1,2}))?$/.exec(value.trim());
@@ -82,8 +87,7 @@
   function choose(mode, reset = true) {
     if (saving) return;
     if (reset) { if(split) split.value=""; checked.checked = false; ref.value = ""; }
-    form.hidden = mode === "scan";
-    scan.hidden = !form.hidden;
+    if(mode==="scan")qr.checked=true;
     get("fieldset").hidden = mode !== "manual";
     if (mode === "manual") manual.checked = true;
     else if (mode === "cash") cashOption.checked = true;
@@ -102,7 +106,7 @@
   });
   cashOption.closest("label").hidden = true;
   bar.hidden = false;
-  choose(bar.dataset.initial === "scan" ? "scan" : cashOption.checked ? "cash" : "manual", false);
+  choose(scan && qr.checked ? "scan" : cashOption.checked ? "cash" : "manual", false);
   form.addEventListener("submit",event => {
     update();
     if (submit.disabled) {event.preventDefault();return;}

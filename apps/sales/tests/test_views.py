@@ -251,7 +251,7 @@ class SalesViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, "Assigned inventory unit cost")
         self.assertNotContains(response, "Inventory value reduction")
-        self.assertNotContains(response, "700.000000")
+        self.assertNotContains(response, "700.00")
 
     def test_offline_backdated_sale_warns_at_posting_and_cash_session_report(
         self,
@@ -658,9 +658,9 @@ class SalesViewTests(TestCase):
             )
             url = reverse("sales:sale-post", args=[sale.id])
             page = self.client.get(url)
+            self.assertNotContains(page, 'data-mode="scan"')
             for label in (
                 "Cash",
-                "Scan & Pay",
                 "Manual Payment",
                 "Extra 1",
                 "Extra 2",

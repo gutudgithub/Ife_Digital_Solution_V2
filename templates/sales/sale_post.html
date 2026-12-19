@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load i18n static l10n %}
 {% block title %}{% translate "Payment" %} · Ife{% endblock %}
-{% block page_styles %}<link rel="stylesheet" href="{% static 'css/pay.css' %}">{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'css/pay.css' %}?v=20261219b">{% endblock %}
 {% block content %}
 <div class="pay">
   <header class="pay-head">
@@ -44,10 +44,10 @@
     <div class="pay-options">
       <div class="pay-switch" role="group" aria-label="{% translate 'Payment method' %}" data-initial="{{ form.payment_method.value|default:'' }}" hidden>
         <button type="button" data-mode="cash">{% translate "Cash" %}</button>
-        <button type="button" data-mode="scan" hidden disabled>{% translate "Scan & Pay" %}</button>
+        {% if telebirr_profile %}<button type="button" data-mode="scan">{% translate "Scan & Pay" %}<small>{% translate "Manual confirmation" %}</small></button>{% endif %}
         <button type="button" data-mode="manual">{% translate "Manual Payment" %}</button>
       </div>
-      <section class="card" data-scan hidden><h2>{% translate "Scan & Pay" %}</h2><p>{% translate "Live verification is unavailable. Choose Cash or Manual Payment." %}</p></section>
+
     <form class="card pay-form" method="post" data-due="{{ sale.total_amount|unlocalize }}"
           data-change="{% translate 'Change to give' %}" data-short="{% translate 'Still due' %}" data-invalid="{% translate 'Enter a valid amount.' %}">
       {% csrf_token %}{{ form.idempotency_key }}{{ form.expected_total }}
@@ -119,4 +119,4 @@
   </div>
 </div>
 {% endblock %}
-{% block extra_scripts %}<script defer src="{% static 'js/pay.js' %}"></script>{% endblock %}
+{% block extra_scripts %}<script defer src="{% static 'js/pay.js' %}?v=20261219b"></script>{% endblock %}

@@ -26,3 +26,8 @@
   .labels [data-sheet] {margin:0;gap:2mm;display:block}
   .labels [data-sheet] article {display:inline-block;vertical-align:top;margin:1mm}
 }
+
+.sale-picker .basket-link{display:inline-block;margin-bottom:.5rem;font-weight:700}
+.sale-picker [data-sale-picker-variant]{flex-wrap:wrap;white-space:normal}
+.sale-picker .unavailable [data-stock]{color:#92390f;background:#fff0d6;border-radius:5px;padding:.2rem}
+.sale-picker [data-selected]:not(:empty){padding:.2rem .45rem;background:#11634f;color:white;border-radius:6px}

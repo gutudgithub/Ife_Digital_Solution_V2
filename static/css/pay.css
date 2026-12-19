@@ -58,3 +58,6 @@
 .scan-submit{width:100%}
 .pay-slip details{max-height:17rem;overflow:auto}
 .pay-methods label{font-size:.88rem}
+
+.pay-switch:has([data-mode=scan]){grid-template-columns:repeat(3,minmax(0,1fr))}
+.pay-switch small{display:block;font-size:.78em;font-weight:500}

@@ -26,7 +26,7 @@
     </article>
     <article class="card">
       <h2>{% translate "Inventory-value evidence" %}</h2>
-      <p class="metric">ETB {{ summary.total_inventory_value_adjustment|floatformat:6 }}</p>
+      <p class="metric">ETB {{ summary.total_inventory_value_adjustment|floatformat:2 }}</p>
       <p class="muted">{% translate "Signed stock count inventory-value adjustment using assigned count-adjustment costs." %}</p>
     </article>
   </section>
@@ -55,10 +55,10 @@
             <tr><th>{% translate "System quantity snapshot" %}</th><td>{{ row.line.system_quantity_snapshot|floatformat:"-3" }}</td></tr>
             <tr><th>{% translate "Physical quantity" %}</th><td>{{ row.line.physical_quantity|floatformat:"-3" }}</td></tr>
             <tr><th>{% translate "Stock count quantity variance" %}</th><td>{{ row.line.variance_quantity|floatformat:"-3" }}</td></tr>
-            <tr><th>{% translate "Moving-average cost snapshot" %}</th><td>ETB {{ row.line.average_unit_cost_snapshot|floatformat:6 }}</td></tr>
-            <tr><th>{% translate "Inventory-value snapshot" %}</th><td>ETB {{ row.line.inventory_value_snapshot|floatformat:6 }}</td></tr>
-            <tr><th>{% translate "Assigned count-adjustment unit cost" %}</th><td>{% if row.line.assigned_count_adjustment_unit_cost is not None %}ETB {{ row.line.assigned_count_adjustment_unit_cost|floatformat:6 }}{% else %}—{% endif %}</td></tr>
-            <tr><th>{% translate "Calculated inventory-value adjustment" %}</th><td>{% if row.value_adjustment is not None %}ETB {{ row.value_adjustment|floatformat:6 }}{% else %}—{% endif %}</td></tr>
+            <tr><th>{% translate "Moving-average cost snapshot" %}</th><td>ETB {{ row.line.average_unit_cost_snapshot|floatformat:2 }}</td></tr>
+            <tr><th>{% translate "Inventory-value snapshot" %}</th><td>ETB {{ row.line.inventory_value_snapshot|floatformat:2 }}</td></tr>
+            <tr><th>{% translate "Assigned count-adjustment unit cost" %}</th><td>{% if row.line.assigned_count_adjustment_unit_cost is not None %}ETB {{ row.line.assigned_count_adjustment_unit_cost|floatformat:2 }}{% else %}—{% endif %}</td></tr>
+            <tr><th>{% translate "Calculated inventory-value adjustment" %}</th><td>{% if row.value_adjustment is not None %}ETB {{ row.value_adjustment|floatformat:2 }}{% else %}—{% endif %}</td></tr>
           </tbody>
         </table>
       </div>

@@ -212,7 +212,8 @@ class StockCountViewTests(TestCase):
             "Explain every nonzero stock count quantity variance.",
         )
         self.assertContains(response, 'aria-invalid="true"')
-        self.assertContains(response, "412.345678")
+        self.assertContains(response, "ETB 412.35</td>")
+        self.assertNotContains(response, "412.345678")
         self.assertContains(response, "Calculated inventory-value adjustment")
 
     def test_print_evidence_has_disclaimers_and_inventory_links_to_count(self) -> None:

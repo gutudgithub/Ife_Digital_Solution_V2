@@ -124,6 +124,8 @@ class TelebirrProfileTests(IsolatedCatalogMediaMixin, TestCase):
         response = self.client.get(reverse("sales:sale-post", args=[sale.id]))
 
         self.assertContains(response, reverse("sales:telebirr-qr", args=[profile.id]))
+        self.assertContains(response, 'data-mode="scan"')
+        self.assertNotContains(response, "Live verification is unavailable")
         self.assertContains(response, "Customer must pay exactly ETB 3600.00")
         self.assertContains(response, "does not confirm payment")
 

@@ -122,8 +122,8 @@
               <td>ETB {{ line.receipt_unit_cost|floatformat:2 }}</td>
               <td>ETB {{ line.supplier_reference_total|floatformat:2 }}</td>
               {% if can_view_inventory_value %}
-                <td>ETB {{ line.assigned_inventory_unit_cost|floatformat:6 }}</td>
-                <td>ETB {{ line.inventory_value_delta|floatformat:6 }}</td>
+                <td>ETB {{ line.assigned_inventory_unit_cost|floatformat:2 }}</td>
+                <td>ETB {{ line.inventory_value_delta|floatformat:2 }}</td>
               {% endif %}
             </tr>
           {% endfor %}

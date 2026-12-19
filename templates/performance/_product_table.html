@@ -34,7 +34,7 @@
             <td>{{ product.gross_sales|floatformat:2 }}</td>
             <td>{{ product.sale_refunds_and_reversals|floatformat:2 }}</td>
             <td>{{ product.net_sales|floatformat:2 }}</td>
-            <td>{{ product.net_assigned_inventory_cost|floatformat:6 }}</td>
+            <td>{{ product.net_assigned_inventory_cost|floatformat:2 }}</td>
             <td>{{ product.gross_operating_result|floatformat:2 }}</td>
             <td>
               {% if product.gross_margin_percentage is not None %}

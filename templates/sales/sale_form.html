@@ -4,7 +4,7 @@
 {% block title %}{% translate "Sale draft" %} · {% translate "Ife Digital Solution" %}{% endblock %}
 
 {% block page_styles %}
-  <link rel="stylesheet" href="{% static 'css/register.css' %}">
+  <link rel="stylesheet" href="{% static 'css/register.css' %}?v=20261219b">
 {% endblock %}
 {% block content %}
   <div class="page-heading">
@@ -57,14 +57,25 @@
           <p>{% translate "No active sellable products are available." %}</p>
         {% endfor %}
       </div>
+      <div class="stock-alerts" data-stock-help hidden>
+        <strong>{% translate "Out of stock" %}</strong>
+        <span>{% translate "Add stock before saving this sale." %}</span>
+        <div class="action-row">
+          {% if active_membership.can_manage_inventory %}
+          <a target="_blank" rel="noopener" href="{% url 'inventory:opening-create' %}">{% translate "Opening stock" %} ↗</a>
+          <a target="_blank" rel="noopener" href="{% url 'inventory:inventory-adjust' %}">{% translate "Adjust stock" %} ↗</a>
+          {% endif %}
+          <button type="button" class="button button--secondary" data-reload-stock>{% translate "Refresh stock" %}</button>
+        </div>
+      </div>
       <p hidden data-no-results>{% translate "No matching products. Try another name or SKU." %}</p>
-      <p data-sale-picker-status role="status" aria-live="polite"></p>
+      <p data-sale-picker-status data-failed="{% translate 'Could not refresh stock. Try again.' %}" data-ready="{% translate 'Stock refreshed.' %}" role="status" aria-live="polite"></p>
     </section>
     <section class="card section-gap basket" id="basket"
              data-plus="{% translate 'Increase quantity' %}" data-minus="{% translate 'Decrease quantity' %}"
              data-remove="{% translate 'Remove' %}">
       <h2>{% translate "Your basket" %}</h2>
-      <p role="alert" data-stock-alert data-none="{% translate 'Out of stock' %}" data-left="{% translate 'Available' %}" hidden></p>
+      <p role="alert" data-stock-alert class="stock-alerts" data-none="{% translate 'Out of stock' %}" data-left="{% translate 'Available' %}" hidden></p>
       <p hidden data-empty>{% translate "Choose a product to get started." %}</p>
       <p class="muted">{% translate "Add all items to this basket. Collect one payment for the total." %}</p>
       {{ formset.management_form }}
@@ -97,5 +108,5 @@
 {% block extra_scripts %}
   {{ block.super }}
   <script src="{% static 'js/scanner.js' %}" defer></script>
-  <script src="{% static 'js/sale-picker.js' %}" defer></script>
+  <script src="{% static 'js/sale-picker.js' %}?v=20261219b" defer></script>
 {% endblock %}

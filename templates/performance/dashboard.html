@@ -106,9 +106,9 @@
         <dl class="definition-list">
           <div><dt>{% translate "Latest active cash-closure variance" %}</dt><dd>{{ report.controls.cash_variance|floatformat:2 }} ETB</dd></div>
           <div><dt>{% translate "Unresolved supplier-return reference" %}</dt><dd>{{ report.controls.unresolved_supplier_return_reference|floatformat:2 }} ETB</dd></div>
-          <div><dt>{% translate "Manual inventory adjustment value" %}</dt><dd>{{ report.controls.manual_inventory_adjustment_value|floatformat:6 }} ETB</dd></div>
-          <div><dt>{% translate "Stock-count adjustment value" %}</dt><dd>{{ report.controls.stock_count_adjustment_value|floatformat:6 }} ETB</dd></div>
-          <div><dt>{% translate "Stock-count reversal value" %}</dt><dd>{{ report.controls.stock_count_reversal_value|floatformat:6 }} ETB</dd></div>
+          <div><dt>{% translate "Manual inventory adjustment value" %}</dt><dd>{{ report.controls.manual_inventory_adjustment_value|floatformat:2 }} ETB</dd></div>
+          <div><dt>{% translate "Stock-count adjustment value" %}</dt><dd>{{ report.controls.stock_count_adjustment_value|floatformat:2 }} ETB</dd></div>
+          <div><dt>{% translate "Stock-count reversal value" %}</dt><dd>{{ report.controls.stock_count_reversal_value|floatformat:2 }} ETB</dd></div>
         </dl>
         <div class="button-row print-hidden">
           <a href="{% url 'cash:session-list' %}">{% translate "Cash evidence" %}</a>
@@ -126,7 +126,7 @@
         {% endblocktranslate %}
       </p>
       <div class="grid metrics-grid">
-        <article class="metric"><span>{% translate "Inventory value" %}</span><strong>{{ report.inventory.inventory_value|floatformat:6 }} ETB</strong></article>
+        <article class="metric"><span>{% translate "Inventory value" %}</span><strong>{{ report.inventory.inventory_value|floatformat:2 }} ETB</strong></article>
         <article class="metric"><span>{% translate "Out-of-stock variants" %}</span><strong>{{ report.inventory.out_of_stock_variant_count }}</strong></article>
         <article class="metric"><span>{% translate "Low-stock variants" %}</span><strong>{{ report.inventory.low_stock_variant_count }}</strong></article>
         {% for quantity in report.inventory.quantity_by_unit %}
@@ -153,8 +153,8 @@
                 <td>{{ row.sku }}</td>
                 <td>{{ row.stock_unit }}</td>
                 <td>{{ row.quantity_on_hand|floatformat:3 }}</td>
-                <td>{{ row.average_unit_cost|floatformat:6 }}</td>
-                <td>{{ row.inventory_value|floatformat:6 }}</td>
+                <td>{{ row.average_unit_cost|floatformat:2 }}</td>
+                <td>{{ row.inventory_value|floatformat:2 }}</td>
                 <td>
                   {% if row.quantity_on_hand == 0 %}
                     {% translate "Out of stock" %}
@@ -184,5 +184,5 @@
   </div>
 {% endblock %}
 {% block extra_scripts %}
-  <script src="{% static 'js/performance.js' %}" defer></script>
+  <script src="{% static 'js/performance.js' %}?v=20261219b" defer></script>
 {% endblock %}

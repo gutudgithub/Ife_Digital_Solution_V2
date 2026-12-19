@@ -82,8 +82,8 @@
               <td>ETB {{ line.selling_unit_price|floatformat:2 }}</td>
               <td>ETB {{ line.line_total|floatformat:2 }}</td>
               {% if can_view_sale_cost and sale.status == "posted" %}
-                <td>ETB {{ line.assigned_inventory_unit_cost|floatformat:6 }}</td>
-                <td>ETB {{ line.inventory_value_delta|floatformat:6 }}</td>
+                <td>ETB {{ line.assigned_inventory_unit_cost|floatformat:2 }}</td>
+                <td>ETB {{ line.inventory_value_delta|floatformat:2 }}</td>
               {% endif %}
             </tr>
           {% endfor %}

@@ -609,7 +609,8 @@ class StageTwoViewTests(TestCase):
         self.assertContains(supplier_response, "700.00")
         self.assertContains(cost_response, "Purchase cost history")
         self.assertContains(cost_response, self.variant.sku)
-        self.assertContains(cost_response, "700.000000")
+        self.assertContains(cost_response, "ETB 700.00</td>")
+        self.assertNotContains(cost_response, "700.000000")
         self.assertContains(cost_response, "1400.00")
 
     def test_inventory_movement_history_filters_and_paginates_independently(self) -> None:
