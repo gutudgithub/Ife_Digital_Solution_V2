@@ -81,6 +81,7 @@ class OpeningBalanceForm(StockOperationForm):
 
 
 class InventoryAdjustmentForm(StockOperationForm):
+    field_order = ["branch", "variant", "operation_type", "quantity", "unit_cost", "reason"]
     operation_type = forms.ChoiceField(
         choices=(
             (StockOperationType.ADJUSTMENT_IN, _("Increase stock")),

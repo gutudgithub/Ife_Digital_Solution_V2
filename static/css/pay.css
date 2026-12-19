@@ -1,0 +1,60 @@
+.pay{max-width:960px;margin:auto;font-variant-numeric:tabular-nums}
+.pay-head,.pay-slip details div,.pay-change{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
+.pay-head{margin-bottom:1rem}
+.pay-head p,.pay-head h1,.pay-slip p{margin:0}
+.pay-head h1{font-size:1.5rem}
+.pay-head a{font-size:.93rem}
+.pay-grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:1.1rem;align-items:start}
+.pay-slip{padding:1.4rem;background:#103e37;color:#fff;border-radius:16px;overflow-wrap:anywhere}
+.pay-slip p{color:#d2ebe4;font-size:.9rem}
+.pay-total{display:block;margin:.25rem 0;font-size:clamp(1.45rem,3.1vw,2.1rem);line-height:1.25;letter-spacing:-.035em}
+.pay-slip summary{cursor:pointer;font-weight:650;padding:.85rem 0 0;margin-top:1rem;border-top:1px solid #ffffff40}
+.pay-slip details div{font-size:.85rem;margin-top:.8rem}
+.pay-slip details span{flex:1;min-width:9rem}
+.pay-form fieldset{margin:0 0 1rem;padding:0;border:0;min-width:0}
+.pay-form legend,.pay-form label{font-weight:650;font-size:.96rem}
+.pay-methods{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.5rem}
+.pay-methods label{display:flex;align-items:center;justify-content:center;gap:.45rem;cursor:pointer;border-radius:11px;border:1px solid #b6c9c6;padding:.85rem .3rem}
+.pay-methods input{width:18px;height:18px;min-height:0;margin:0;accent-color:#08675a}
+.pay-methods label:has(input:checked),.pay-chips button[aria-pressed=true]{background:#e4f6ee;box-shadow:inset 0 0 0 1px #13715d;border-color:#13715d;color:#075443}
+.pay-form .form-row{margin:0}
+.pay-form .form-row input{font-size:1.12rem;min-height:48px}
+.pay-chips{display:flex;gap:.4rem;flex-wrap:wrap;margin:.6rem 0}
+.pay-chips button{flex:auto;background:white;color:#145749;border:1px solid #b6c9c6;border-radius:9px;min-height:44px;cursor:pointer;font:inherit;font-weight:600;font-size:.9rem;padding:.4rem .65rem}
+.pay-chips button:hover{background:#edf8f6}
+.pay-change{background:#e8f6ef;color:#135442;border-radius:10px;padding:1rem;margin-top:1rem;overflow-wrap:anywhere}
+.pay-change b{font-size:1.14rem}
+.pay-change.short,.pay-warning{background:#fff3d9;color:#763908}
+.pay-warning{border-radius:10px;padding:.8rem;font-size:.92rem}
+.pay-help,.pay-form [role=status]:not(.pay-change){font-size:.9rem;line-height:1.45}
+.pay-form .payment-panel__layout{grid-template-columns:minmax(130px,43%) 1fr;gap:.8rem;overflow-wrap:anywhere}
+.pay-form .payment-amount{font-size:1rem}
+.pay-form .payment-qr{padding:.45rem}
+.pay-submit{width:100%;min-height:50px;overflow-wrap:anywhere}
+@media(max-width:720px){
+ .pay-grid{grid-template-columns:1fr;gap:.75rem}
+ .pay-slip,.card.pay-form{padding:1rem}
+ .pay-slip summary{margin-top:.65rem;padding-top:.65rem}
+ .pay-head{margin-bottom:.7rem}
+ .pay-form .payment-panel__layout{grid-template-columns:1fr;text-align:center}
+ .pay-form .payment-panel__layout p{margin:.25rem}
+ .pay-form .payment-qr{max-width:228px;justify-self:center}
+}
+
+.pay-methods{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pay-methods label{overflow-wrap:anywhere;text-align:center}
+.pay-methods input{flex-shrink:0}
+.pay-form .qr-check{display:flex;align-items:center;gap:.75rem;margin:1rem 0;padding:.85rem;background:#e8f6ef;color:#104c41;border-radius:10px;cursor:pointer}
+.qr-check input{width:22px;height:22px;min-height:0;flex:none;accent-color:#076653}
+@media(max-width:510px){.pay-methods label{flex-direction:column;font-size:.88rem;padding:.7rem .12rem}.pay-methods{gap:.35rem}}
+
+.pay [hidden]{display:none!important}
+.pay-options{min-width:0}
+.pay-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.38rem;margin-bottom:.8rem}
+.pay-switch button{cursor:pointer;border:1px solid #aac3be;background:white;color:#134c41;font:inherit;font-weight:650;font-size:clamp(.83rem,2vw,1rem);padding:.85rem .3rem;border-radius:12px;overflow-wrap:anywhere;min-height:56px}
+.pay-switch button:hover{background:#e6f5f0}
+.pay-switch button[aria-pressed=true]{color:white;background:#086354;border-color:#086354}
+.pay-switch button:focus-visible{outline:3px solid #ce8d29;outline-offset:2px}
+.scan-submit{width:100%}
+.pay-slip details{max-height:17rem;overflow:auto}
+.pay-methods label{font-size:.88rem}

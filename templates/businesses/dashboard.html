@@ -1,31 +1,126 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n static %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'css/register.css' %}">{% endblock %}
 
 {% block title %}{% translate "Dashboard" %} · {% translate "Ife Digital Solution" %}{% endblock %}
 
 {% block content %}
-  <div class="page-heading">
-    <div>
-      <p class="eyebrow">{% translate "Pilot foundation" %}</p>
-      <h1>{{ active_business.name }}</h1>
-      <p class="muted">{% translate "Your operational overview will grow as transaction modules are added." %}</p>
+  <div class="home-heading">
+    <div><p class="eyebrow">{{ active_membership.get_role_display }}</p>
+      <h1>{{ active_business.name }}</h1></div>
+    <div class="counts">
+      <a href="{% url 'catalog:product-list' %}"><strong>{{ product_count }}</strong> {% translate "Products" %}</a>
+      <a href="{% url 'catalog:variant-list' %}"><strong>{{ variant_count }}</strong> {% translate "Active variants" %}</a>
     </div>
+  </div>
+  <section class="welcome">
+    {% if active_membership.can_sell %}
+      <h2>{% translate "Start a sale" %}</h2>
+      <p>{% translate "Choose items, review the total, then record payment." %}</p>
+      <div class="action-row">
+        <a class="button" href="{% url 'sales:sale-create' %}">+ {% translate "New sale" %}</a>
+        <a href="{% url 'sales:sale-list' %}">{% translate "View sales and drafts" %} →</a>
+      </div>
+    {% else %}
+      <h2>{% translate "Check your stock" %}</h2>
+      <p>{% translate "Look up available quantities by product and branch." %}</p>
+      <a class="button" href="{% url 'inventory:inventory-list' %}">{% translate "View inventory" %} →</a>
+    {% endif %}
+    <svg aria-hidden="true" viewBox="0 0 260 170" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="134" cy="149" rx="109" ry="9" fill="#093832"/>
+      <g transform="rotate(-8 100 100)">
+        <path d="M46 54H152L162 141H32Z" fill="#8fe5bf"/>
+        <path d="M46 54L60 73L55 141H32Z" fill="#50bda0"/>
+        <path d="M77 65V44a22 22 0 0 1 44 0V65" stroke="#fff2ca" stroke-width="7"/>
+        <path d="M84 103l11 11 25-26" stroke="#10483f" stroke-width="7"/>
+      </g>
+      <g transform="rotate(10 180 98)">
+        <path d="M145 33h72v110l-9-6-9 6-9-6-9 6-9-6-9 6-9-6-9 6Z" fill="#fffaea"/>
+        <path d="M159 53h24m-24 17h44m-44 12h44m-44 12h20m-20 20h44" stroke="#4b8074" stroke-width="5"/>
+      </g>
+      <path d="M234 21v18m-9-9h18M23 37v12m-6-6h12" stroke="#ffd783" stroke-width="4"/>
+    </svg>
+  </section>
+  {% if stock_alerts %}
+    <details class="stock-alerts">
+      <summary>{% translate "Stock alerts" %} <strong>{{ stock_alerts|length }}</strong> · {% translate "Low or out of stock" %}</summary>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>{% translate "Product" %}</th><th>{% translate "Branch" %}</th>
+            <th>{% translate "On hand" %}</th><th>{% translate "Low stock threshold" %}</th><th>{% translate "Status" %}</th></tr></thead>
+          <tbody>
+            {% for item in stock_alerts %}
+              <tr><td>{{ item.product__name }} · {{ item.size }} {{ item.color }} · {{ item.sku }}</td>
+              <td>{{ item.branch }}</td><td>{{ item.on_hand|floatformat:"-3" }}</td>
+              <td>{{ item.low_stock_threshold|floatformat:"-3"|default:"—" }}</td>
+              <td>{% if item.on_hand <= 0 %}{% translate "Out of stock" %}{% else %}{% translate "Low stock" %}{% endif %}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="action-row">
+        <a href="{% url 'inventory:inventory-list' %}">{% translate "View inventory" %}</a>
+        {% if active_membership.can_manage_catalog %}<a href="{% url 'catalog:variant-list' %}">{% translate "Product variants" %}</a>{% endif %}
+      </div>
+    </details>
+  {% endif %}
+  <h2 class="task-title">{% translate "Quick actions" %}</h2>
+  <div class="tasks">
     {% if active_membership.can_manage_catalog %}
-      <a class="button" href="{% url 'catalog:product-create' %}">{% translate "Add product" %}</a>
+    <a class="task" href="{% url 'catalog:product-create' %}">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7l8-4 8 4-8 4zM4 7v10l8 4V11m5 2v8m-4-4h8"/></svg>
+      <span><strong>{% translate "Add product" %}</strong><small>{% translate "Create a new catalog item" %}</small></span>
+    </a>
+    {% endif %}
+    <a class="task" href="{% url 'catalog:product-list' %}">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h10l9 9-9 9-10-10zM8 9h.5"/></svg>
+      <span><strong>{% translate "Products" %}</strong><small>{% translate "Find items and prices" %}</small></span>
+    </a>
+    {% if active_membership.can_sell %}
+    <a class="task" href="{% url 'inventory:inventory-list' %}">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 10h18M9 7h6M9 14h6"/></svg>
+      <span><strong>{% translate "Inventory" %}</strong><small>{% translate "Check stock levels" %}</small></span>
+    </a>
+    {% endif %}
+    {% if active_membership.can_use_cash_sessions %}
+    <a class="task" href="{% url 'cash:session-list' %}">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18v13H3zM3 10h18M10 14h4"/></svg>
+      <span><strong>{% translate "Cash drawer" %}</strong><small>{% translate "Open or close a session" %}</small></span>
+    </a>
+    {% endif %}
+    {% if active_membership.can_manage_operating_expenses %}
+    <a class="task" href="{% url 'expenses:expense-create' %}">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h14v18l-4-2-3 2-3-2-4 2zM9 8h6m-6 5h4"/></svg>
+      <span><strong>{% translate "Add expense" %}</strong><small>{% translate "Record a business cost" %}</small></span>
+    </a>
+    {% endif %}
+    {% if active_membership.can_view_performance %}
+    <a class="task" href="{% url 'performance:dashboard' %}">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8"/></svg>
+      <span><strong>{% translate "Performance" %}</strong><small>{% translate "Review sales and margins" %}</small></span>
+    </a>
+    {% endif %}
+    {% if active_membership.can_count_inventory %}
+    <a class="task" href="{% url 'inventory:stock-count-list' %}">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 4H4v17h16V4h-4M8 2h8v5H8zM8 13l3 3 5-6"/></svg>
+      <span><strong>{% translate "Stock counts" %}</strong><small>{% translate "Compare counts with records" %}</small></span>
+    </a>
+    {% endif %}
+    {% if active_membership.can_receive_inventory %}
+    <a class="task" href="{% url 'purchasing:purchase-list' %}">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h12v12H8m-4 0H2V5m12 4h5l3 5v3h-2m-4 0h-2M8 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0m12 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0"/></svg>
+      <span><strong>{% translate "Purchases" %}</strong><small>{% translate "Review orders and deliveries" %}</small></span>
+    </a>
+    {% endif %}
+    <a class="task" href="{% url 'attendance:attendance-list' %}">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l4 2"/></svg>
+      <span><strong>{% translate "Attendance" %}</strong><small>{% translate "Check in or out" %}</small></span>
+    </a>
+    {% if active_membership.can_sell %}
+    <a class="task" href="{% url 'offline:sales' %}?business={{ active_business.id }}">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3l18 18M4 10l-2-2m5 6 2-1m3 5h.1M10 5q7-1 12 4m-7 1 3 2"/></svg>
+      <span><strong>{% translate "Offline sales" %}</strong><small>{% translate "Prepare drafts without internet" %}</small></span>
+    </a>
     {% endif %}
   </div>
-  <section class="grid">
-    <article class="card">
-      <span class="muted">{% translate "Products" %}</span>
-      <p class="metric">{{ product_count }}</p>
-    </article>
-    <article class="card">
-      <span class="muted">{% translate "Active variants" %}</span>
-      <p class="metric">{{ variant_count }}</p>
-    </article>
-    <article class="card">
-      <span class="muted">{% translate "Your role" %}</span>
-      <p class="metric">{{ active_membership.get_role_display }}</p>
-    </article>
-  </section>
 {% endblock %}

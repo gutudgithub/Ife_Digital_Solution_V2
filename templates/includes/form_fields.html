@@ -7,7 +7,7 @@
 {% for field in form %}
   {% if not field.is_hidden %}
     <div class="form-row">
-      {{ field.label_tag }}
+      {% include "includes/field_label.html" %}
       {{ field }}
       {% if field.help_text %}<div class="muted">{{ field.help_text }}</div>{% endif %}
       {% if field.errors %}

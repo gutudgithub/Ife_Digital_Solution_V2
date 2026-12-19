@@ -552,6 +552,11 @@ class AccountPasswordResetView(PasswordResetView):
         *args: object,
         **kwargs: object,
     ) -> HttpResponse:
+        if settings.EMAIL_BACKEND in {
+            "django.core.mail.backends.dummy.EmailBackend",
+            "django.core.mail.backends.console.EmailBackend",
+        }:
+            return self.render_to_response(self.get_context_data(), status=503)
         network_blocked = enforce_rate_limit(
             request,
             scope="password-reset-network",

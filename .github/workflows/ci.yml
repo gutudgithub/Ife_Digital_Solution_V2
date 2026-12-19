@@ -26,6 +26,7 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
+      DJANGO_DEBUG: "true"
       POSTGRES_DB: ife
       POSTGRES_USER: ife
       POSTGRES_PASSWORD: ife-ci-only

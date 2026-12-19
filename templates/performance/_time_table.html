@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n l10n %}
 <section class="card" aria-labelledby="time-series-table-title">
   <h2 id="time-series-table-title">{% translate "Exact time-series values" %}</h2>
   <p class="helptext">
@@ -19,7 +19,9 @@
       </thead>
       <tbody>
         {% for bucket in report.buckets %}
-          <tr>
+          <tr data-period="{{ bucket.label }}"
+              data-amounts="{{ bucket.metrics.net_sales|unlocalize }},{{ bucket.metrics.gross_operating_result|unlocalize }},{{ bucket.metrics.operational_net_result|unlocalize }}"
+              data-rates="{{ bucket.metrics.gross_margin_percentage|default_if_none:''|unlocalize }},{{ bucket.metrics.operating_margin_percentage|default_if_none:''|unlocalize }},{{ bucket.net_sales_growth_percentage|default_if_none:''|unlocalize }}">
             <th scope="row">{{ bucket.label }}</th>
             <td>{{ bucket.metrics.net_sales|floatformat:2 }}</td>
             <td>{{ bucket.metrics.gross_operating_result|floatformat:2 }}</td>

@@ -1,16 +1,13 @@
 {% extends "base.html" %}
-{% load i18n %}
-
-{% block title %}{% translate "Post sale" %} · {% translate "Ife Digital Solution" %}{% endblock %}
-
+{% load i18n static l10n %}
+{% block title %}{% translate "Payment" %} · Ife{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'css/pay.css' %}">{% endblock %}
 {% block content %}
-  <div class="page-heading">
-    <div>
-      <p class="eyebrow">{% translate "Final posting" %}</p>
-      <h1>{% translate "Post fully paid sale" %}</h1>
-      <p class="muted">{{ sale.internal_number }} · {% blocktranslate trimmed with total=sale.total_amount|floatformat:2 %}Exact payment required: ETB {{ total }}{% endblocktranslate %}</p>
-    </div>
-  </div>
+<div class="pay">
+  <header class="pay-head">
+    <div><p class="eyebrow">{% translate "Step 3 of 3 · Payment" %}</p><h1>{% translate "Payment" %}</h1></div>
+    <a href="{% url 'sales:sale-detail' sale.id %}">← {% translate "Back to draft" %}</a>
+  </header>
   {% if sale.offline_sync %}
     <section class="card receipt-notice" role="note">
       <strong>{% translate "Offline-origin draft" %}</strong>
@@ -32,34 +29,94 @@
       </p>
     </section>
   {% endif %}
-  <section class="card payment-panel" aria-labelledby="telebirr-heading">
-    <h2 id="telebirr-heading">{% translate "Telebirr in-store payment" %}</h2>
+
+  <div class="pay-grid">
+    <section class="pay-slip">
+      <p>{% translate "Amount due" %}</p>
+      <strong class="pay-total">ETB {{ sale.total_amount|floatformat:"2g" }}</strong>
+      <p>{{ sale.branch.name }} · {{ sale.internal_number }}</p>
+      <details open><summary>{% translate "Review items" %} ({{ sale.lines.all|length }})</summary>
+        {% for line in sale.lines.all %}
+        <div><span>{{ line.product_name_snapshot }} · {{ line.sku_snapshot }} × {{ line.quantity|floatformat:"-3" }}</span><b>{{ line.line_total|floatformat:2 }}</b></div>
+        {% endfor %}
+      </details>
+    </section>
+    <div class="pay-options">
+      <div class="pay-switch" role="group" aria-label="{% translate 'Payment method' %}" data-initial="{{ form.payment_method.value|default:'' }}" hidden>
+        <button type="button" data-mode="cash">{% translate "Cash" %}</button>
+        <button type="button" data-mode="scan" hidden disabled>{% translate "Scan & Pay" %}</button>
+        <button type="button" data-mode="manual">{% translate "Manual Payment" %}</button>
+      </div>
+      <section class="card" data-scan hidden><h2>{% translate "Scan & Pay" %}</h2><p>{% translate "Live verification is unavailable. Choose Cash or Manual Payment." %}</p></section>
+    <form class="card pay-form" method="post" data-due="{{ sale.total_amount|unlocalize }}"
+          data-change="{% translate 'Change to give' %}" data-short="{% translate 'Still due' %}" data-invalid="{% translate 'Enter a valid amount.' %}">
+      {% csrf_token %}{{ form.idempotency_key }}{{ form.expected_total }}
+      <div role="alert">{{ form.non_field_errors }}{{ form.idempotency_key.errors }}{{ form.expected_total.errors }}{{ form.payment_method.errors }}</div>
+      <fieldset>
+        <legend>{% translate "Payment method" %}</legend>
+        <div class="pay-methods">
+          {% for value,label in form.payment_method.field.choices %}
+          <label><input type="radio" name="payment_method" value="{{ value }}" required {% if form.payment_method.value == value %}checked{% endif %}>{{ label }}</label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <div data-panel="cash">
+        {% if open_cash_session %}
+          <div class="form-row">
+            <label for="id_cash_received">{% translate "Cash received" %} · ETB</label>
+            {{ form.cash_received }}
+            {% if form.cash_received.errors %}<div id="id_cash_received_errors" role="alert">{{ form.cash_received.errors }}</div>{% endif %}
+          </div>
+          <div class="pay-chips" hidden><button type="button" data-exact>{% translate "Exact amount" %}</button></div>
+          <div class="pay-change" role="status" aria-live="polite"><span>{% translate "Change to give" %}</span><b>—</b></div>
+        {% else %}
+          <p class="receipt-notice">{% translate "Open the cash drawer for this branch before taking cash." %}</p>
+          <a href="{% url 'cash:session-open' %}">{% translate "Open cash session" %} →</a>
+        {% endif %}
+      </div>
+      <div data-panel="static_qr">
     {% if telebirr_profile %}
       <div class="payment-panel__layout">
         <img class="payment-qr"
              src="{% url 'sales:telebirr-qr' telebirr_profile.id %}"
-             alt="{% blocktranslate trimmed with merchant=telebirr_profile.merchant_display_name %}Telebirr merchant QR for {{ merchant }}{% endblocktranslate %}">
+             alt="{% blocktranslate trimmed with merchant=telebirr_profile.merchant_display_name %}Merchant QR for {{ merchant }}{% endblocktranslate %}">
         <div>
           <p><strong>{{ telebirr_profile.merchant_display_name }}</strong></p>
           <p>{% blocktranslate trimmed with identifier=telebirr_profile.merchant_identifier %}Merchant identifier: {{ identifier }}{% endblocktranslate %}</p>
-          <p class="payment-amount">{% blocktranslate trimmed with total=sale.total_amount|floatformat:2 %}Customer must pay exactly ETB {{ total }}{% endblocktranslate %}</p>
+          <p class="payment-amount" data-full-only>{% blocktranslate trimmed with total=sale.total_amount|floatformat:2 %}Customer must pay exactly ETB {{ total }}{% endblocktranslate %}</p>
         </div>
       </div>
     {% else %}
-      <p role="status">{% translate "No active merchant QR is configured for this branch. Manual Telebirr reference entry remains available." %}</p>
+      <p role="status">{% translate "Use the printed merchant QR at the counter." %}</p>
     {% endif %}
-    <p class="receipt-notice">{% translate "A displayed or scanned QR does not confirm payment. Observe the customer's successful Telebirr result, compare the merchant and exact amount, then enter the transaction reference below." %}</p>
-  </section>
-  <section class="card form-card">
-    <p>{% translate "Posting is atomic and immutable. It reduces inventory, records one full payment, and issues one internal receipt." %}</p>
-    <p class="muted">{% translate "Corrections use a separate controlled return and refund-evidence workflow after posting." %}</p>
-    <form method="post">
-      {% csrf_token %}
-      {% include "includes/form_fields.html" %}
-      <div class="action-row">
-        <button class="button" type="submit">{% translate "Post sale" %}</button>
-        <a href="{% url 'sales:sale-detail' sale.id %}">{% translate "Back to draft" %}</a>
+        <p class="pay-warning">{% translate "A QR code does not confirm payment. Check the exact amount and reference in the merchant account." %}</p>
       </div>
+      <div data-panel="telebirr">
+        <p class="pay-warning">{% translate "Check the payment in your Telebirr account before entering the reference." %}</p>
+      </div>
+      <div data-panel="static_qr telebirr cbe cbebirr awash other_bank">
+        {% if open_cash_session %}
+        <div class="form-row"><label for="id_split_cash">{% translate "Cash portion" %} · ETB</label>
+        {{ form.split_cash }}{{ form.split_cash.errors }}</div>
+        {% endif %}
+        <div class="pay-change" role="status"><span>{% translate "Transfer amount" %}</span><b data-remaining>ETB {{ sale.total_amount|floatformat:2 }}</b></div>
+        <p id="id_telebirr_reference_helptext" class="muted">{% translate "Manual confirmation" %}</p>
+        <div class="form-row">
+          <label for="id_telebirr_reference">{% translate "Transaction reference" %}</label>
+          {{ form.telebirr_reference }}
+          {% if form.telebirr_reference.errors %}<div id="id_telebirr_reference_errors" role="alert">{{ form.telebirr_reference.errors }}</div>{% endif %}
+        </div>
+      </div>
+      <div data-panel="static_qr telebirr cbe cbebirr awash other_bank">
+        <label class="qr-check">{{ form.payment_checked }}<span>{% translate "I checked the transfer in the merchant account and collected any cash portion." %}</span></label>
+        {% if form.payment_checked.errors %}<div id="id_payment_checked_errors" role="alert">{{ form.payment_checked.errors }}</div>{% endif %}
+      </div>
+      {% if active_membership.can_manage_payment_qr %}<p class="pay-help"><a href="{% url 'sales:telebirr-settings' %}">{% translate "Payment settings" %} →</a></p>{% endif %}
+      <p class="muted pay-help">{% translate "Confirm only after receiving payment. This updates stock and creates an internal receipt." %}</p>
+      <button type="submit" class="button pay-submit">{% translate "Confirm payment" %} · ETB {{ sale.total_amount|floatformat:"2g" }}</button>
     </form>
-  </section>
+    </div>
+  </div>
+</div>
 {% endblock %}
+{% block extra_scripts %}<script defer src="{% static 'js/pay.js' %}"></script>{% endblock %}

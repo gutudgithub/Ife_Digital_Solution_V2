@@ -1,0 +1,8 @@
+[Unit]
+Description=Ife hourly database backup
+[Timer]
+OnCalendar=hourly
+Persistent=true
+AccuracySec=1min
+[Install]
+WantedBy=timers.target

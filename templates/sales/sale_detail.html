@@ -6,14 +6,14 @@
 {% block content %}
   <div class="page-heading">
     <div>
-      <p class="eyebrow">{% translate "Sale" %}</p>
+      <p class="eyebrow">{% if sale.status == "draft" %}{% translate "Step 2 of 3 · Review sale" %}{% else %}{% translate "Sale" %}{% endif %}</p>
       <h1>{{ sale.internal_number }}</h1>
       <p class="muted">{{ sale.branch.name }} · {{ sale.sale_date }} · {{ sale.get_status_display }}</p>
     </div>
     {% if sale.status == "draft" %}
       <div class="action-row">
         <a class="button button--secondary" href="{% url 'sales:sale-edit' sale.id %}">{% translate "Edit draft" %}</a>
-        <a class="button" href="{% url 'sales:sale-post' sale.id %}">{% translate "Post and record payment" %}</a>
+        <a class="button" href="{% url 'sales:sale-post' sale.id %}">{% translate "Take payment" %}</a>
         <a class="danger-link" href="{% url 'sales:sale-cancel' sale.id %}">{% translate "Cancel draft" %}</a>
       </div>
     {% elif sale.status == "posted" %}
@@ -46,8 +46,9 @@
         <h2>{% translate "Full payment" %}</h2>
         <p><strong>{% translate "Method" %}:</strong> {{ sale.payment.get_method_display }}</p>
         <p><strong>{% translate "Amount" %}:</strong> ETB {{ sale.payment.amount|floatformat:2 }}</p>
-        {% if sale.payment.telebirr_reference %}
-          <p><strong>{% translate "Telebirr reference" %}:</strong> {{ sale.payment.telebirr_reference }}</p>
+        {% if sale.payment.split_cash %}<p>{% translate "Cash" %} · ETB {{ sale.payment.split_cash|floatformat:2 }} + {{ sale.payment.get_method_display }} · ETB {{ sale.payment.electronic_amount|floatformat:2 }}</p>{% endif %}
+    {% if sale.payment.telebirr_reference %}
+          <p><strong>{% translate "Transaction reference" %}:</strong> {{ sale.payment.telebirr_reference }}</p>
           <p class="muted">{% translate "Manually entered operational evidence; not provider verification." %}</p>
         {% endif %}
       </article>
@@ -77,7 +78,7 @@
             <tr>
               <td>{{ line.product_name_snapshot }}</td>
               <td>{{ line.sku_snapshot }}</td>
-              <td>{{ line.quantity }} {{ line.get_unit_snapshot_display }}</td>
+              <td>{{ line.quantity|floatformat:"-3" }} {{ line.get_unit_snapshot_display }}</td>
               <td>ETB {{ line.selling_unit_price|floatformat:2 }}</td>
               <td>ETB {{ line.line_total|floatformat:2 }}</td>
               {% if can_view_sale_cost and sale.status == "posted" %}
@@ -109,7 +110,7 @@
             {% for item in return_progress %}
               <tr>
                 <td>{{ item.line.sku_snapshot }}</td>
-                <td>{{ item.line.quantity }}</td>
+                <td>{{ item.line.quantity|floatformat:"-3" }}</td>
                 <td>{{ item.returned_quantity }}</td>
                 <td>{{ item.remaining_quantity }}</td>
               </tr>

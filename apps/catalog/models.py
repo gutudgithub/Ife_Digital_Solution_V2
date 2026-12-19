@@ -150,6 +150,11 @@ class ProductVariant(models.Model):
         attributes = " / ".join(value for value in (self.size, self.color) if value)
         return f"{self.product.name} — {attributes or self.sku}"
 
+    @property
+    def label_code(self) -> str:
+        """Stable, compact Code 128 payload. Scanners reject ambiguous matches."""
+        return f"IF{self.id.int % 10**16:016d}"
+
     def clean(self) -> None:
         super().clean()
         if self.product_id and self.product.business_id != self.business_id:

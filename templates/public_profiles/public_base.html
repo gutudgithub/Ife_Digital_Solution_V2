@@ -16,19 +16,7 @@
     <header class="site-header">
       <div class="site-header__inner">
         <a class="brand" href="/">{% translate "Ife Digital Solution" %}</a>
-        <form method="post" action="{% url 'set_language' %}" class="language-switcher">
-          {% csrf_token %}
-          <input name="next" type="hidden" value="{{ request.get_full_path }}">
-          <label class="visually-hidden" for="public-language">{% translate "Language" %}</label>
-          <select id="public-language" name="language">
-            {% get_current_language as CURRENT_LANGUAGE %}
-            {% get_available_languages as AVAILABLE_LANGUAGES %}
-            {% for code, name in AVAILABLE_LANGUAGES %}
-              <option value="{{ code }}"{% if code == CURRENT_LANGUAGE %} selected{% endif %}>{{ name }}</option>
-            {% endfor %}
-          </select>
-          <button class="link-button" type="submit">{% translate "Change language" %}</button>
-        </form>
+        {% include "includes/language.html" with switch_id="public-language" %}
       </div>
     </header>
     <main class="page public-page" id="main-content" tabindex="-1">
@@ -41,5 +29,6 @@
       {% endif %}
     </footer>
     <script src="{% static 'js/print-page.js' %}" defer></script>
+    <script src="{% static 'js/navigation.js' %}" defer></script>
   </body>
 </html>

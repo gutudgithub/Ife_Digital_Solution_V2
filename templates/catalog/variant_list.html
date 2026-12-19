@@ -11,6 +11,7 @@
       <p class="muted">{% translate "Each size, color, or SKU carries its own stock unit." %}</p>
     </div>
     {% if can_manage_catalog %}
+        <a class="button button--secondary" href="{% url 'catalog:labels' %}">{% translate "Print labels" %}</a>
       <a class="button" href="{% url 'catalog:variant-create' %}">{% translate "Add variant" %}</a>
     {% endif %}
   </div>
@@ -43,7 +44,7 @@
               {% if can_view_inventory_cost %}<td>{% if variant.cost_price != None %}ETB {{ variant.cost_price|floatformat:2 }}{% else %}—{% endif %}</td>{% endif %}
               <td>{% if variant.is_active %}{% translate "Active" %}{% else %}{% translate "Inactive" %}{% endif %}</td>
               {% if can_manage_catalog %}
-                <td><a href="{% url 'catalog:variant-edit' variant.id %}">{% translate "Edit" %}</a></td>
+                <td><a href="{% url 'catalog:labels' %}?variant={{ variant.id }}">{% translate "Print labels" %}</a> · <a href="{% url 'catalog:variant-edit' variant.id %}">{% translate "Edit" %}</a></td>
               {% endif %}
             </tr>
           {% empty %}

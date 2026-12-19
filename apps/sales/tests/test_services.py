@@ -476,8 +476,7 @@ class SalesServiceTests(TestCase):
             )
 
 
-@skipUnlessDBFeature("has_select_for_update")
-class ConcurrentSalesTests(TransactionTestCase):
+class CheckoutFixture(TransactionTestCase):
     reset_sequences = True
 
     def setUp(self) -> None:
@@ -551,6 +550,50 @@ class ConcurrentSalesTests(TransactionTestCase):
             quantities=[SaleQuantity(variant.id, quantity)],
         )
 
+
+class CheckoutRetryTests(CheckoutFixture):
+    def test_simultaneous_post_reaches_same_receipt(self) -> None:
+        from django.db import connection
+        from django.test import Client
+        from django.urls import reverse
+
+        if connection.vendor == "sqlite" and "memory" in str(connection.settings_dict["NAME"]):
+            self.skipTest("Concurrency requires a file-backed database")
+        clients = [Client(), Client()]
+        for client in clients:
+            client.force_login(self.cashier_membership.user)
+        sale = self._draft(self.first_variant, Decimal("5"))
+        url = reverse("sales:sale-post", args=[sale.id])
+        payload = {
+            "payment_method": "cash",
+            "cash_received": str(sale.total_amount),
+            "expected_total": str(sale.total_amount),
+            "idempotency_key": str(uuid.uuid4()),
+        }
+        barrier = Barrier(2)
+
+        def send(client: Client) -> tuple[int, str]:
+            connections.close_all()
+            try:
+                barrier.wait(timeout=10)
+                r = client.post(url, payload)
+                return r.status_code, r.get("Location", "")
+            finally:
+                connections.close_all()
+
+        from concurrent.futures import ThreadPoolExecutor
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(send, clients))
+        sale.refresh_from_db()
+        receipt = reverse("sales:receipt-detail", args=[sale.receipt.pk])
+        self.assertEqual(results, [(302, receipt), (302, receipt)])
+        self.assertEqual(InternalReceipt.objects.filter(sale=sale).count(), 1)
+        self.assertEqual(SalePayment.objects.filter(sale=sale).count(), 1)
+
+
+@skipUnlessDBFeature("has_select_for_update")
+class ConcurrentSalesTests(CheckoutFixture):
     def test_concurrent_sales_cannot_oversell_or_lose_balance_updates(self) -> None:
         first = self._draft(self.first_variant, Decimal("4"))
         second = self._draft(self.first_variant, Decimal("4"))

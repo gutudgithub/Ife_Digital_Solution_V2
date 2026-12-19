@@ -5,6 +5,7 @@ from apps.catalog import views
 app_name = "catalog"
 
 urlpatterns = [
+    path("labels/", views.labels, name="labels"),
     path("", views.product_list, name="product-list"),
     path("new/", views.product_create, name="product-create"),
     path(

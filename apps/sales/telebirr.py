@@ -9,8 +9,10 @@ from apps.businesses.models import Branch, BusinessMembership
 from apps.catalog.media import prepare_telebirr_qr
 from apps.catalog.storage import catalog_media_storage
 from apps.sales.models import (
+    MANUAL_METHODS,
     BranchTelebirrEvent,
     BranchTelebirrProfile,
+    CheckoutPreference,
     TelebirrProfileAction,
 )
 
@@ -185,3 +187,13 @@ def remove_telebirr_profile(
         )
         transaction.on_commit(lambda: catalog_media_storage().delete(storage_name))
         return locked
+
+
+@transaction.atomic
+def set_checkout_preference(*, actor: BusinessMembership, branch: Branch, method: str) -> None:
+    _validate_branch(actor, branch)
+    if method not in dict(MANUAL_METHODS):
+        raise ValidationError(_("Select a payment method."))
+    CheckoutPreference.objects.update_or_create(
+        business=actor.business, branch=branch, defaults={"method": method, "updated_by": actor}
+    )

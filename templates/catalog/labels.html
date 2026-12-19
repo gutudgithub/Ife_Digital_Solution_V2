@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% translate "Print labels" %} · Ife{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'css/register.css' %}">{% endblock %}
+{% block content %}
+<div class="labels">
+  <div class="page-heading print-hidden">
+    <div><p class="eyebrow">{{ active_business.name }}</p><h1>{% translate "Print labels" %}</h1></div>
+    <a href="{% url 'catalog:variant-list' %}">{% translate "Product variants" %}</a>
+  </div>
+  <div class="card print-hidden">
+    <label for="label-search">{% translate "Search products, sizes, colors, or SKU" %}</label>
+    <input id="label-search" type="search">
+    <div class="action-row section-gap">
+      <button type="button" class="button button--secondary" data-all>{% translate "Select visible" %}</button>
+      <button type="button" class="button button--secondary" data-none>{% translate "Clear" %}</button>
+      <button type="button" class="button" data-label-print disabled>{% translate "Print labels" %} (<span>0</span>)</button>
+    </div>
+    <p class="muted">{% translate "Set copies for each item. Print at 100% scale." %}</p>
+    <div class="label-list">
+      {% for variant in variants %}
+        <div class="label-row" data-id="{{ variant.id }}" data-code="{{ variant.label_code }}">
+          <label><input type="checkbox"><span>{{ variant }} · {{ variant.sku }}</span></label>
+          <strong>ETB {{ variant.selling_price|floatformat:2 }}</strong>
+          <label>{% translate "Copies" %}<input type="number" value="1" min="1" max="100"></label>
+        </div>
+      {% empty %}{% translate "No active sellable products are available." %}{% endfor %}
+    </div>
+    <p role="status" hidden data-limit>{% translate "Choose 1–100 copies per item and at most 300 per print." %}</p>
+  </div>
+  <div data-sheet></div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="{% static 'vendor/ife/code128.js' %}" defer></script>
+<script src="{% static 'js/labels.js' %}" defer></script>
+{% endblock %}

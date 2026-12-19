@@ -52,7 +52,7 @@
     </div>
     <p><strong>{% translate "Refund evidence method" %}:</strong> {{ receipt.get_refund_method_display }}</p>
     {% if receipt.telebirr_reference %}
-      <p><strong>{% translate "Telebirr refund reference" %}:</strong> {{ receipt.telebirr_reference }}</p>
+      <p><strong>{% translate "Transaction reference" %}:</strong> {{ receipt.telebirr_reference }}</p>
     {% endif %}
     <p class="muted">{% translate "Refund evidence is manually entered and does not verify provider acceptance, completion, settlement, or reconciliation." %}</p>
     {% if public_url %}

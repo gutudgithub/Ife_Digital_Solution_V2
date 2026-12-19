@@ -33,6 +33,7 @@ from apps.public_profiles.services import (
     get_or_create_sale_receipt_identity,
 )
 from apps.sales.models import (
+    REFERENCE_METHODS,
     InternalReceipt,
     InternalReturnReceipt,
     Sale,
@@ -331,10 +332,12 @@ def _payment_reference(method: str, telebirr_reference: str) -> tuple[str, str]:
         if reference:
             raise ValidationError(_("Cash payments cannot include a Telebirr reference."))
         return "", ""
-    if method != SalePaymentMethod.TELEBIRR:
+    if method not in REFERENCE_METHODS:
         raise ValidationError(_("Select cash or Telebirr as the payment method."))
     normalized = normalize_telebirr_reference(reference)
     if not normalized:
+        if method != "telebirr":
+            raise ValidationError(_("Enter the transaction reference."))
         raise ValidationError(_("Enter the Telebirr transaction reference."))
     return reference, normalized
 
@@ -347,16 +350,21 @@ def _create_payment(
     reference: str,
     normalized_reference: str,
     posted_at: datetime,
+    split_cash: Decimal,
 ) -> SalePayment:
     if (
-        method == SalePaymentMethod.TELEBIRR
+        method in REFERENCE_METHODS
         and SalePayment.objects.filter(
             business=actor.business,
-            method=SalePaymentMethod.TELEBIRR,
+            method__in=REFERENCE_METHODS,
             telebirr_reference_normalized=normalized_reference,
         ).exists()
     ):
-        raise ValidationError(_("This Telebirr transaction reference has already been used."))
+        raise ValidationError(
+            _("This transaction reference has already been used.")
+            if method != "telebirr"
+            else _("This Telebirr transaction reference has already been used.")
+        )
     try:
         with transaction.atomic():
             payment = SalePayment.objects.create(
@@ -365,6 +373,7 @@ def _create_payment(
                 sale=sale,
                 method=method,
                 amount=sale.total_amount,
+                split_cash=split_cash,
                 telebirr_reference=reference,
                 telebirr_reference_normalized=normalized_reference,
                 received_by=actor,
@@ -372,10 +381,10 @@ def _create_payment(
             )
     except (IntegrityError, ValidationError) as error:
         if (
-            method == SalePaymentMethod.TELEBIRR
+            method in REFERENCE_METHODS
             and SalePayment.objects.filter(
                 business=actor.business,
-                method=SalePaymentMethod.TELEBIRR,
+                method__in=REFERENCE_METHODS,
                 telebirr_reference_normalized=normalized_reference,
             ).exists()
         ):
@@ -395,6 +404,7 @@ def post_sale(
     telebirr_reference: str,
     idempotency_key: UUID,
     posted_at: datetime | None = None,
+    split_cash: Decimal = Decimal("0"),
 ) -> Sale:
     locked_sale = (
         Sale.objects.select_for_update()
@@ -408,6 +418,16 @@ def post_sale(
         raise ValidationError(_("This sale has already been posted."))
     if locked_sale.status != SaleStatus.DRAFT:
         raise ValidationError(_("Only a draft sale can be posted."))
+
+    if split_cash and (
+        payment_method not in REFERENCE_METHODS
+        or split_cash <= 0
+        or split_cash >= locked_sale.total_amount
+        or _money(split_cash) != split_cash
+    ):
+        raise ValidationError(_("Cash portion must be less than the total."))
+    if locked_sale.total_amount != sale.total_amount or locked_sale.branch_id != sale.branch_id:
+        raise ValidationError(_("The total changed. Return to the draft and review the sale."))
 
     posting_key = _claim_posting_key(
         actor=actor,
@@ -447,7 +467,7 @@ def post_sale(
     timestamp = posted_at or timezone.now()
     cash_session = (
         lock_open_cash_session(actor=actor, branch=locked_sale.branch)
-        if payment_method == SalePaymentMethod.CASH
+        if payment_method == SalePaymentMethod.CASH or split_cash
         else None
     )
     movements = record_sale_inventory(
@@ -478,6 +498,7 @@ def post_sale(
         )
 
     payment = _create_payment(
+        split_cash=split_cash,
         actor=actor,
         sale=locked_sale,
         method=payment_method,
@@ -489,7 +510,7 @@ def post_sale(
         record_cash_sale(
             actor=actor,
             session=cash_session,
-            amount=payment.amount,
+            amount=split_cash or payment.amount,
             source_id=payment.id,
             posted_at=timestamp,
         )
@@ -789,11 +810,11 @@ def _refund_reference(method: str, telebirr_reference: str) -> tuple[str, str]:
         if reference:
             raise ValidationError(_("Cash refunds cannot include a Telebirr reference."))
         return "", ""
-    if method != SalePaymentMethod.TELEBIRR:
-        raise ValidationError(_("Select cash or Telebirr as the refund method."))
+    if method not in REFERENCE_METHODS:
+        raise ValidationError(_("Select a payment method."))
     normalized = normalize_telebirr_reference(reference)
     if not normalized:
-        raise ValidationError(_("Enter the Telebirr refund transaction reference."))
+        raise ValidationError(_("Enter the transaction reference."))
     return reference, normalized
 
 
@@ -807,14 +828,14 @@ def _create_refund_evidence(
     posted_at: datetime,
 ) -> SaleRefundEvidence:
     if (
-        method == SalePaymentMethod.TELEBIRR
+        method in REFERENCE_METHODS
         and SaleRefundEvidence.objects.filter(
             business=actor.business,
-            method=SalePaymentMethod.TELEBIRR,
+            method__in=REFERENCE_METHODS,
             telebirr_reference_normalized=normalized_reference,
         ).exists()
     ):
-        raise ValidationError(_("This Telebirr refund reference has already been used."))
+        raise ValidationError(_("This transaction reference has already been used."))
     try:
         with transaction.atomic(), _translate_sales_constraint_errors():
             return SaleRefundEvidence.objects.create(
@@ -830,16 +851,14 @@ def _create_refund_evidence(
             )
     except (IntegrityError, ValidationError) as error:
         if (
-            method == SalePaymentMethod.TELEBIRR
+            method in REFERENCE_METHODS
             and SaleRefundEvidence.objects.filter(
                 business=actor.business,
-                method=SalePaymentMethod.TELEBIRR,
+                method__in=REFERENCE_METHODS,
                 telebirr_reference_normalized=normalized_reference,
             ).exists()
         ):
-            raise ValidationError(
-                _("This Telebirr refund reference has already been used.")
-            ) from error
+            raise ValidationError(_("This transaction reference has already been used.")) from error
         raise
 
 
@@ -980,6 +999,7 @@ def reverse_sale_return(
     reason: str,
     idempotency_key: UUID,
     reversed_at: datetime | None = None,
+    recovered: bool = False,
 ) -> SaleReturnReversal:
     locked = (
         SaleReturn.objects.select_for_update()
@@ -1047,6 +1067,21 @@ def reverse_sale_return(
             refund_amount=locked.refund.amount,
             telebirr_reference=locked.refund.telebirr_reference,
             reversed_by=actor,
+            posted_at=timestamp,
+        )
+    if recovered:
+        from apps.cash.models import CashMovementType
+        from apps.cash.services import post_manual_cash_movement
+
+        if locked.refund.method != "cash":
+            raise ValidationError(_("Only cash refunds can be recovered in the drawer."))
+        post_manual_cash_movement(
+            actor=actor,
+            session=lock_open_cash_session(actor=actor, branch=locked.branch),
+            movement_type=CashMovementType.CASH_ADDED,
+            amount=locked.refund.amount,
+            reason=f"Cash recovery / {locked.internal_number} / {reversal.pk}",
+            idempotency_key=reversal.pk,
             posted_at=timestamp,
         )
     locked.status = SaleReturnStatus.REVERSED

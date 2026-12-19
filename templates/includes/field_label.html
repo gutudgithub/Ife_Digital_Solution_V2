@@ -1,0 +1,1 @@
+{% load i18n %}{% if LANGUAGE_CODE == "en" %}{{ field.label_tag }}{% else %}<label for="{{ field.id_for_label }}">{% translate field.label %}</label>{% endif %}

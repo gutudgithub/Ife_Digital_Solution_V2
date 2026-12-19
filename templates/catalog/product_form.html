@@ -17,7 +17,7 @@
       {{ form.non_field_errors }}
       {% for field in form %}
         <div class="form-row">
-          {{ field.label_tag }}
+          {% include "includes/field_label.html" %}
           {{ field }}
           {% if field.help_text %}<div class="muted">{{ field.help_text }}</div>{% endif %}
           {{ field.errors }}

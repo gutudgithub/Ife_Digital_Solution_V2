@@ -5,7 +5,7 @@
 
 {% block content %}
   <section class="card auth-card">
-    <p class="eyebrow">{% translate "Business control" %}</p>
+    <p class="eyebrow">{% translate "Welcome back" %}</p>
     <h1>{% translate "Sign in to Ife" %}</h1>
     <p class="muted">{% translate "Use your business account to continue." %}</p>
     <form method="post">
@@ -13,7 +13,7 @@
       {{ form.non_field_errors }}
       {% for field in form %}
         <div class="form-row">
-          {{ field.label_tag }}
+          {% include "includes/field_label.html" %}
           {{ field }}
           {{ field.errors }}
         </div>
@@ -21,6 +21,7 @@
       <button class="button" type="submit">{% translate "Sign in" %}</button>
     </form>
     <p><a href="{% url 'accounts:password-reset' %}">{% translate "Forgot your password?" %}</a></p>
+    <p><a href="{% url "accounts:recovery-use" %}">{% translate "Use a recovery code" %}</a></p>
     {% if self_service_signup_enabled %}
       <p><a href="{% url 'accounts:owner-registration' %}">{% translate "Create a business owner account" %}</a></p>
     {% endif %}

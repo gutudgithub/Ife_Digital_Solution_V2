@@ -8,9 +8,10 @@
     <div>
       <p class="eyebrow">{% translate "Counter sales" %}</p>
       <h1>{% translate "Sales" %}</h1>
-      <p class="muted">{% translate "Stage 3A records only fully paid cash or manually referenced Telebirr sales." %}</p>
+      <p class="muted">{% translate "Only fully paid sales update stock." %}</p>
     </div>
     <div class="action-row">
+      {% if active_membership.can_manage_payment_qr %}<a class="button button--secondary" href="{% url 'sales:reconcile' %}">{% translate "Daily reconciliation" %}</a>{% endif %}
       <a class="button button--secondary" href="{% url 'sales:receipt-lookup' %}">{% translate "Find receipt" %}</a>
       <a class="button" href="{% url 'sales:sale-create' %}">{% translate "New sale" %}</a>
     </div>
@@ -41,7 +42,7 @@
               <td>{{ sale.sale_date }}</td>
               <td>{{ sale.branch.name }}</td>
               <td>{{ sale.get_status_display }}</td>
-              <td>{% if sale.status == "posted" %}{{ sale.payment.get_method_display }}{% else %}—{% endif %}</td>
+              <td>{% if sale.status == "posted" %}{% if sale.payment.split_cash %}{% translate "Cash" %} + {% endif %}{{ sale.payment.get_method_display }}{% else %}—{% endif %}</td>
               <td>ETB {{ sale.total_amount|floatformat:2 }}</td>
               <td>
                 {% if sale.status == "posted" %}

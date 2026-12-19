@@ -101,6 +101,18 @@ class TelebirrProfileTests(IsolatedCatalogMediaMixin, TestCase):
             sku="RUN-42",
             selling_price=Decimal("1800.00"),
         )
+        from uuid import uuid4
+
+        from apps.inventory.services import post_opening_balance
+
+        post_opening_balance(
+            actor=self.owner,
+            branch=self.branch,
+            variant=variant,
+            quantity=Decimal("2"),
+            unit_cost=Decimal("500"),
+            idempotency_key=uuid4(),
+        )
         sale = save_sale_draft(
             actor=self.cashier,
             branch=self.branch,

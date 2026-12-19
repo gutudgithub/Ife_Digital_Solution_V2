@@ -95,6 +95,22 @@ class StaffEntryAndSecurityTests(TestCase):
         self.assertRedirects(response, reverse("login"))
         self.assertEqual(response.cookies["django_language"].value, "am")
 
+    def test_switching_languages_changes_rendered_content_and_persists(self) -> None:
+        for language, heading, password in (
+            ("am", "ወደ Ife ይግቡ", "የይለፍ ቃል"),
+            ("om", "Gara Ife seeni", "Jecha icciitii"),
+            ("en", "Sign in to Ife", "Password"),
+        ):
+            self.client.post(
+                reverse("set_language"),
+                {"language": language, "next": reverse("login")},
+            )
+            response = self.client.get(reverse("login"))
+            self.assertContains(response, f'<html lang="{language}">')
+            self.assertContains(response, heading)
+            self.assertContains(response, password)
+            self.assertEqual(response.headers["Content-Language"], language)
+
     def test_language_switcher_rejects_external_redirect(self) -> None:
         response = self.client.post(
             reverse("set_language"),

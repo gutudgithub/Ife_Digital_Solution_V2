@@ -157,6 +157,32 @@ class SaleReturnServiceTests(TestCase):
             quantities=quantities or [ReturnQuantity(default_line.id, Decimal("1"))],
         )
 
+    def test_recovered_cash_and_bank_refund(self) -> None:
+        from apps.cash.models import CashMovement
+
+        for method in ("cash", "cbe"):
+            r = self._draft_return()
+            returned = post_sale_return(
+                actor=self.owner,
+                sale_return=r,
+                refund_method=method,
+                telebirr_reference="" if method == "cash" else "CBE-234",
+                idempotency_key=uuid.uuid4(),
+            )
+            self.assertEqual(returned.refund.method, method)
+            if method == "cash":
+                reversal = reverse_sale_return(
+                    actor=self.owner,
+                    sale_return=returned,
+                    reason="Funds returned",
+                    idempotency_key=uuid.uuid4(),
+                    recovered=True,
+                )
+                self.assertEqual(
+                    CashMovement.objects.get(posting_key__key=reversal.pk).amount_delta,
+                    returned.total_refund_amount,
+                )
+
     def test_partial_cash_return_restores_original_assigned_cost(self) -> None:
         sale = self._posted_sale()
         line = sale.lines.get(variant=self.first_variant)

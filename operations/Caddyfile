@@ -1,0 +1,6 @@
+{$IFE_DOMAIN} {
+    reverse_proxy web:8000 {
+        header_up X-Ife-Client {remote_host}
+        header_up X-Forwarded-Proto https
+    }
+}

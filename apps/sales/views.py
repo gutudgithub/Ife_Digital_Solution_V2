@@ -9,9 +9,11 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.files.uploadedfile import UploadedFile
 from django.core.paginator import Paginator
+from django.db import OperationalError
 from django.db.models import Prefetch, Q, QuerySet
 from django.http import FileResponse, Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST, require_safe
 
@@ -20,6 +22,7 @@ from apps.businesses.types import TenantRequest
 from apps.cash.models import CashSession, CashSessionStatus
 from apps.catalog.models import Product, ProductImage, ProductVariant
 from apps.forms import add_accessible_error_attributes
+from apps.inventory.models import InventoryBalance
 from apps.public_profiles.models import (
     PublicReturnReceiptIdentity,
     PublicSaleReceiptIdentity,
@@ -44,13 +47,19 @@ from apps.sales.forms import (
     SaleReturnLineFormSet,
     SaleReturnPostForm,
     SaleReturnReversalForm,
+    sale_branch_queryset,
 )
 from apps.sales.models import (
+    MANUAL_METHODS,
+    REFERENCE_METHODS,
     BranchTelebirrProfile,
+    CheckoutPreference,
     InternalReceipt,
     InternalReturnReceipt,
     Sale,
     SaleLine,
+    SalePayment,
+    SaleRefundEvidence,
     SaleReturn,
     SaleReturnPurpose,
     SaleReturnStatus,
@@ -73,6 +82,7 @@ from apps.sales.telebirr import (
     configure_telebirr_profile,
     deactivate_telebirr_profile,
     remove_telebirr_profile,
+    set_checkout_preference,
 )
 from config.rate_limit import rate_limit
 
@@ -159,6 +169,33 @@ def _return_quantities(formset: BaseSaleReturnLineFormSet) -> list[ReturnQuantit
     return quantities
 
 
+def _shortages(branch: Branch, items: list[SaleQuantity]) -> list[str]:
+    totals: dict[UUID, Decimal] = {}
+    for item in items:
+        totals[item.variant_id] = totals.get(item.variant_id, Decimal(0)) + item.quantity
+    available = dict(
+        InventoryBalance.objects.filter(
+            business=branch.business, branch=branch, variant_id__in=totals
+        ).values_list("variant_id", "quantity_on_hand")
+    )
+    errors = []
+    for v in ProductVariant.objects.filter(business=branch.business, pk__in=totals).select_related(
+        "product"
+    ):
+        qty = available.get(v.pk, Decimal(0))
+        if totals[v.pk] > qty:
+            errors.append(
+                _("%(product)s · %(sku)s — available %(available)s, requested %(requested)s")
+                % {
+                    "product": v.product.name,
+                    "sku": v.sku,
+                    "available": f"{qty.normalize():f}",
+                    "requested": f"{totals[v.pk].normalize():f}",
+                }
+            )
+    return errors
+
+
 def _sale_form_response(
     request: HttpRequest,
     *,
@@ -183,6 +220,9 @@ def _sale_form_response(
             if not isinstance(branch, Branch) or not isinstance(sale_date, date):
                 raise TypeError("Validated sale form returned invalid values.")
             try:
+                shortages = _shortages(branch, _sale_quantities(formset))
+                if shortages:
+                    raise ValidationError(shortages)
                 saved_sale = save_sale_draft(
                     actor=membership,
                     branch=branch,
@@ -198,6 +238,8 @@ def _sale_form_response(
     add_accessible_error_attributes(form)
     for line_form in formset.forms:
         add_accessible_error_attributes(line_form)
+    empty_sale_line = formset.empty_form
+    empty_sale_line.scope_to_business(business)
     picker_products = (
         Product.objects.filter(
             business=business,
@@ -231,6 +273,13 @@ def _sale_form_response(
             "formset": formset,
             "sale": sale,
             "picker_products": picker_products,
+            "stock_rows": [
+                [str(b), str(v), format(q, "f")]
+                for b, v, q in InventoryBalance.objects.filter(
+                    business=business, branch__in=sale_branch_queryset(membership)
+                ).values_list("branch_id", "variant_id", "quantity_on_hand")
+            ],
+            "empty_sale_line": empty_sale_line,
         },
     )
 
@@ -359,8 +408,25 @@ def sale_post(request: HttpRequest, sale_id: UUID) -> HttpResponse:
             "offline_sync__drafted_by__user",
         ),
         pk=sale_id,
-        status=SaleStatus.DRAFT,
     )
+    if sale.status == SaleStatus.POSTED:
+        return redirect("sales:receipt-detail", receipt_id=sale.receipt.id)
+    if sale.status != SaleStatus.DRAFT:
+        raise Http404
+    shortages = _shortages(
+        sale.branch, [SaleQuantity(line.variant_id, line.quantity) for line in sale.lines.all()]
+    )
+    if shortages:
+        # A simultaneous checkout may have just sold the last unit.
+        if (
+            _visible_sales(business=business, membership=membership)
+            .filter(pk=sale.pk, status=SaleStatus.POSTED)
+            .exists()
+        ):
+            return redirect("sales:receipt-detail", receipt_id=sale.receipt.id)
+        for problem in shortages:
+            messages.error(request, problem)
+        return redirect("sales:sale-edit", sale_id=sale.id)
     open_cash_session = CashSession.objects.filter(
         business=business,
         branch=sale.branch,
@@ -369,7 +435,14 @@ def sale_post(request: HttpRequest, sale_id: UUID) -> HttpResponse:
     cash_session_date_mismatch = (
         open_cash_session is not None and open_cash_session.business_date != sale.sale_date
     )
-    form = SalePostForm(request.POST or None)
+    form = SalePostForm(request.POST or None, total=sale.total_amount)
+    if not form.is_bound:
+        preference = CheckoutPreference.objects.filter(
+            business=business, branch=sale.branch
+        ).first()
+        form.initial["payment_method"] = (
+            preference.method if preference else ("cash" if open_cash_session else "static_qr")
+        )
     telebirr_profile = BranchTelebirrProfile.objects.filter(
         business=business,
         branch=sale.branch,
@@ -379,16 +452,38 @@ def sale_post(request: HttpRequest, sale_id: UUID) -> HttpResponse:
     if request.method == "POST" and form.is_valid():
         try:
             posted_sale = post_sale(
+                split_cash=cast(Decimal, form.cleaned_data.get("split_cash") or Decimal(0)),
                 actor=membership,
                 sale=sale,
                 payment_method=str(form.cleaned_data["payment_method"]),
                 telebirr_reference=str(form.cleaned_data["telebirr_reference"]),
                 idempotency_key=cast(UUID, form.cleaned_data["idempotency_key"]),
             )
+        except OperationalError as exc:
+            if "locked" not in str(exc).lower():
+                raise
+            return redirect("sales:sale-post", sale_id=sale.id)
         except ValidationError as error:
+            if (
+                _visible_sales(business=business, membership=membership)
+                .filter(pk=sale.pk, status=SaleStatus.POSTED)
+                .exists()
+            ):
+                return redirect("sales:receipt-detail", receipt_id=sale.receipt.id)
             form.add_error(None, error)
         else:
-            messages.success(request, _("Sale posted and paid in full."))
+            received = form.cleaned_data.get("cash_received")
+            if (
+                form.cleaned_data["payment_method"] == "cash"
+                and received is not None
+                and received > posted_sale.total_amount
+            ):
+                messages.success(
+                    request,
+                    _("Change to give") + f" · ETB {received - posted_sale.total_amount:.2f}",
+                )
+            else:
+                messages.success(request, _("Sale posted and paid in full."))
             return redirect("sales:receipt-detail", receipt_id=posted_sale.receipt.id)
     add_accessible_error_attributes(form)
     return render(
@@ -416,6 +511,21 @@ def telebirr_settings(request: HttpRequest) -> HttpResponse:
     membership = cast(BusinessMembership, tenant_request.active_membership)
     if not membership.can_manage_payment_qr:
         raise PermissionDenied(_("Only an owner can manage Telebirr merchant QR settings."))
+    if request.method == "POST" and request.POST.get("action") == "preference":
+        try:
+            branch_id = UUID(request.POST.get("branch", ""))
+        except ValueError as exc:
+            raise Http404 from exc
+        branch = get_object_or_404(Branch, business=business, is_active=True, pk=branch_id)
+        try:
+            set_checkout_preference(
+                actor=membership, branch=branch, method=request.POST.get("method", "")
+            )
+        except ValidationError as exc:
+            messages.error(request, exc.messages[0])
+        else:
+            messages.success(request, _("Checkout preference saved."))
+        return redirect("sales:telebirr-settings")
     form = BranchTelebirrProfileForm(request.POST or None, request.FILES or None)
     form.scope_to_business(business)
     if request.method == "POST" and form.is_valid():
@@ -447,7 +557,14 @@ def telebirr_settings(request: HttpRequest) -> HttpResponse:
     return render(
         request,
         "sales/telebirr_settings.html",
-        {"form": form, "profiles": profiles},
+        {
+            "form": form,
+            "profiles": profiles,
+            "branches": Branch.objects.filter(business=business, is_active=True).select_related(
+                "checkoutpreference"
+            ),
+            "methods": MANUAL_METHODS,
+        },
     )
 
 
@@ -473,7 +590,7 @@ def _telebirr_profile_for_owner(
 def telebirr_activate(request: HttpRequest, profile_id: UUID) -> HttpResponse:
     membership, profile = _telebirr_profile_for_owner(request, profile_id)
     activate_telebirr_profile(actor=membership, profile=profile)
-    messages.success(request, _("Telebirr merchant QR activated."))
+    messages.success(request, _("Merchant QR activated."))
     return redirect("sales:telebirr-settings")
 
 
@@ -482,7 +599,7 @@ def telebirr_activate(request: HttpRequest, profile_id: UUID) -> HttpResponse:
 def telebirr_deactivate(request: HttpRequest, profile_id: UUID) -> HttpResponse:
     membership, profile = _telebirr_profile_for_owner(request, profile_id)
     deactivate_telebirr_profile(actor=membership, profile=profile)
-    messages.success(request, _("Telebirr merchant QR deactivated."))
+    messages.success(request, _("Merchant QR deactivated."))
     return redirect("sales:telebirr-settings")
 
 
@@ -491,7 +608,7 @@ def telebirr_deactivate(request: HttpRequest, profile_id: UUID) -> HttpResponse:
 def telebirr_remove(request: HttpRequest, profile_id: UUID) -> HttpResponse:
     membership, profile = _telebirr_profile_for_owner(request, profile_id)
     remove_telebirr_profile(actor=membership, profile=profile)
-    messages.success(request, _("Telebirr merchant QR removed."))
+    messages.success(request, _("Merchant QR removed."))
     return redirect("sales:telebirr-settings")
 
 
@@ -870,9 +987,12 @@ def sale_return_reverse(request: HttpRequest, return_id: UUID) -> HttpResponse:
         status=SaleReturnStatus.POSTED,
     )
     form = SaleReturnReversalForm(request.POST or None)
+    if sale_return.refund.method != "cash":
+        form.fields.pop("recovered")
     if request.method == "POST" and form.is_valid():
         try:
             reverse_sale_return(
+                recovered=bool(form.cleaned_data.get("recovered")),
                 actor=membership,
                 sale_return=sale_return,
                 reason=str(form.cleaned_data["reason"]),
@@ -927,5 +1047,48 @@ def return_receipt_detail(request: HttpRequest, receipt_id: UUID) -> HttpRespons
             "lines": receipt.sale_return.lines.all(),
             "public_identity": public_identity,
             "public_url": public_url,
+        },
+    )
+
+
+@login_required
+@require_safe
+def reconcile(request: HttpRequest) -> HttpResponse:
+    tenant = _require_sales(request)
+    actor = cast(BusinessMembership, tenant.active_membership)
+    if not actor.can_manage_payment_qr:
+        raise PermissionDenied
+    try:
+        day = date.fromisoformat(request.GET.get("day") or timezone.localdate().isoformat())
+        if not 1900 <= day.year <= 9998:
+            raise ValueError
+    except ValueError:
+        raise Http404 from None
+    sales = _visible_sales(business=actor.business, membership=actor)
+    payments = list(
+        SalePayment.objects.filter(
+            business=actor.business,
+            sale__in=sales,
+            method__in=REFERENCE_METHODS,
+            posted_at__date=day,
+        ).select_related("sale", "branch")
+    )
+    refunds = list(
+        SaleRefundEvidence.objects.filter(
+            business=actor.business,
+            sale_return__sale__in=sales,
+            method__in=REFERENCE_METHODS,
+            posted_at__date=day,
+        ).select_related("sale_return", "branch")
+    )
+    return render(
+        request,
+        "sales/reconcile.html",
+        {
+            "day": day,
+            "payments": payments,
+            "refunds": refunds,
+            "incoming": sum((p.electronic_amount for p in payments), Decimal(0)),
+            "outgoing": sum((r.amount for r in refunds), Decimal(0)),
         },
     )

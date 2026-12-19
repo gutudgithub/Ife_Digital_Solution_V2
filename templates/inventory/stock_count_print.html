@@ -48,9 +48,9 @@
           {% for row in line_rows %}
             <tr>
               <td>{{ row.line.product_name_snapshot }} · {{ row.line.variant_label_snapshot }} · {{ row.line.sku_snapshot }}</td>
-              <td>{{ row.line.system_quantity_snapshot }} {{ row.line.get_stock_unit_snapshot_display }}</td>
-              <td>{{ row.line.physical_quantity }} {{ row.line.get_stock_unit_snapshot_display }}</td>
-              <td>{{ row.line.variance_quantity }} {{ row.line.get_stock_unit_snapshot_display }}</td>
+              <td>{{ row.line.system_quantity_snapshot|floatformat:"-3" }} {{ row.line.get_stock_unit_snapshot_display }}</td>
+              <td>{{ row.line.physical_quantity|floatformat:"-3" }} {{ row.line.get_stock_unit_snapshot_display }}</td>
+              <td>{{ row.line.variance_quantity|floatformat:"-3" }} {{ row.line.get_stock_unit_snapshot_display }}</td>
               <td>{% if row.line.assigned_count_adjustment_unit_cost is not None %}ETB {{ row.line.assigned_count_adjustment_unit_cost|floatformat:6 }}{% else %}—{% endif %}</td>
               <td>{% if row.value_adjustment is not None %}ETB {{ row.value_adjustment|floatformat:6 }}{% else %}—{% endif %}</td>
               <td>{{ row.line.variance_explanation|default:"—" }}{% if row.line.exceptional_cost_evidence_note %}<br>{{ row.line.exceptional_cost_evidence_note }}{% endif %}</td>

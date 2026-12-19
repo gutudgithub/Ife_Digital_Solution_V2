@@ -1,0 +1,81 @@
+name: ife-production
+services:
+  db:
+    image: postgres:17.6-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ife
+      POSTGRES_DB: ife
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ife -d ife"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+    volumes:
+      - database:/var/lib/postgresql/data
+    networks: [data]
+  cache:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    restart: unless-stopped
+    volumes: [counters:/data]
+    networks: [data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+  web:
+    build: .
+    restart: unless-stopped
+    env_file: .env.production
+    environment:
+      DJANGO_DEBUG: "false"
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY}
+      DJANGO_ALLOWED_HOSTS: ${IFE_DOMAIN:?Set IFE_DOMAIN}
+      DJANGO_CSRF_TRUSTED_ORIGINS: https://${IFE_DOMAIN}
+      PUBLIC_SITE_ORIGIN: https://${IFE_DOMAIN}
+      DJANGO_CACHE_BACKEND: django.core.cache.backends.redis.RedisCache
+      DJANGO_CACHE_LOCATION: redis://cache:6379/1
+      IFE_PROXY: caddy
+      POSTGRES_HOST: db
+      POSTGRES_USER: ife
+      POSTGRES_DB: ife
+      DJANGO_EMAIL_BACKEND: django.core.mail.backends.smtp.EmailBackend
+      DJANGO_EMAIL_HOST: ${DJANGO_EMAIL_HOST:?Set SMTP host}
+      DJANGO_DEFAULT_FROM_EMAIL: ${DJANGO_DEFAULT_FROM_EMAIL:?Set email sender}
+      DOCUMENT_STORAGE_BACKEND: s3
+      CATALOG_MEDIA_STORAGE_BACKEND: s3
+      STAGE12_RECOVERY_ATTESTATION_PATH: /run/evidence/restore.json
+    command:
+      - sh
+      - -ec
+      - |
+        python manage.py check --deploy
+        python manage.py migrate --check
+        exec gunicorn config.wsgi:application --workers 3 --bind 0.0.0.0:8000 --timeout 60
+    depends_on:
+      db: {condition: service_healthy}
+      cache: {condition: service_healthy}
+    networks: [data, upstream]
+    volumes:
+      - ./evidence:/run/evidence:ro
+  edge:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      IFE_DOMAIN: ${IFE_DOMAIN}
+    ports: ["80:80","443:443"]
+    networks: [upstream]
+    volumes:
+      - ./operations/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+    depends_on: [web]
+networks:
+  data: {internal: true}
+  upstream: {}
+volumes:
+  database: {}
+  certificates: {}
+  counters: {}

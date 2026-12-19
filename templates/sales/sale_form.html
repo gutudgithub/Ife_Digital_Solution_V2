@@ -1,27 +1,33 @@
 {% extends "base.html" %}
-{% load i18n static %}
+{% load i18n static l10n %}
 
 {% block title %}{% translate "Sale draft" %} · {% translate "Ife Digital Solution" %}{% endblock %}
 
+{% block page_styles %}
+  <link rel="stylesheet" href="{% static 'css/register.css' %}">
+{% endblock %}
 {% block content %}
   <div class="page-heading">
     <div>
-      <p class="eyebrow">{% translate "Counter sales" %}</p>
+      <p class="eyebrow">{% translate "Step 1 of 3 · Choose items" %}</p>
       <h1>{% if sale.pk %}{% translate "Edit sale draft" %}{% else %}{% translate "New sale draft" %}{% endif %}</h1>
-      <p class="muted">{% translate "Draft sales do not change inventory or record payment." %}</p>
+      <p class="muted">{% translate "Save your draft to review it before payment. Stock stays unchanged." %}</p>
     </div>
   </div>
-  <form method="post">
+  {{ stock_rows|json_script:"branch-stock" }}
+  <form method="post" class="checkout">
     {% csrf_token %}
-    <section class="card form-card">
+    <section class="card sale-info">
       {% include "includes/form_fields.html" %}
     </section>
     <section class="card section-gap sale-picker"
              data-sale-picker
              data-added-message="{% translate 'added to the sale lines' %}"
              hidden>
-      <h2>{% translate "Visual product picker" %}</h2>
-      <p class="muted">{% translate "Search and choose an item. The ordinary sale-line fields below remain the authoritative server-validated form." %}</p>
+      <a class="basket-link" href="#basket">{% translate "View basket" %} <span></span> ↓</a>
+      <h2 aria-label="{% translate 'Visual product picker' %}">{% translate "Choose products" %}</h2>
+      <p class="muted">{% translate "Tap a price to add an item. Tap again to add one more." %}</p>
+      {% include "sales/_scanner.html" %}
       <label for="sale-picker-search">{% translate "Search products, sizes, colors, or SKU" %}</label>
       <input id="sale-picker-search" type="search" data-sale-picker-search autocomplete="off">
       <div class="catalog-grid sale-picker__grid">
@@ -39,7 +45,8 @@
               {% for variant in product.variants.all %}
                 <button class="button button--secondary"
                         type="button"
-                        data-sale-picker-variant="{{ variant.id }}"
+                        data-sale-picker-variant="{{ variant.id }}" data-price="{{ variant.selling_price|unlocalize }}"
+                        data-code="{{ variant.label_code }}" data-sku="{{ variant.sku }}"
                         data-sale-picker-label="{{ product.name }} · {{ variant.size|default:'—' }} · {{ variant.color|default:'—' }} · {{ variant.sku }}">
                   {{ variant.size|default:"—" }}{% if variant.color %} · {{ variant.color }}{% endif %} · ETB {{ variant.selling_price|floatformat:2 }}
                 </button>
@@ -50,11 +57,16 @@
           <p>{% translate "No active sellable products are available." %}</p>
         {% endfor %}
       </div>
+      <p hidden data-no-results>{% translate "No matching products. Try another name or SKU." %}</p>
       <p data-sale-picker-status role="status" aria-live="polite"></p>
     </section>
-    <section class="card section-gap">
-      <h2>{% translate "Sale lines" %}</h2>
-      <p class="muted">{% translate "The current catalog selling price is copied automatically. Discounts and price overrides are not available." %}</p>
+    <section class="card section-gap basket" id="basket"
+             data-plus="{% translate 'Increase quantity' %}" data-minus="{% translate 'Decrease quantity' %}"
+             data-remove="{% translate 'Remove' %}">
+      <h2>{% translate "Your basket" %}</h2>
+      <p role="alert" data-stock-alert data-none="{% translate 'Out of stock' %}" data-left="{% translate 'Available' %}" hidden></p>
+      <p hidden data-empty>{% translate "Choose a product to get started." %}</p>
+      <p class="muted">{% translate "Add all items to this basket. Collect one payment for the total." %}</p>
       {{ formset.management_form }}
       {% if formset.non_form_errors %}
         <div class="errorlist" role="alert">
@@ -70,9 +82,10 @@
       <template id="sale-line-empty-template">
         <fieldset class="line-form" data-sale-line>
           <legend>{% translate "Additional line" %}</legend>
-          {% include "includes/form_fields.html" with form=formset.empty_form %}
+          {% include "includes/form_fields.html" with form=empty_sale_line %}
         </fieldset>
       </template>
+      <div class="basket-total" hidden><strong>{% translate "Estimated total" %}</strong> <output aria-live="polite"></output></div>
       <div class="action-row">
         <button class="button" type="submit">{% translate "Save draft" %}</button>
         <a href="{% url 'sales:sale-list' %}">{% translate "Cancel" %}</a>
@@ -83,5 +96,6 @@
 
 {% block extra_scripts %}
   {{ block.super }}
+  <script src="{% static 'js/scanner.js' %}" defer></script>
   <script src="{% static 'js/sale-picker.js' %}" defer></script>
 {% endblock %}

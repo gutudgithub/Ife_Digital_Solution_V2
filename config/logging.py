@@ -16,3 +16,10 @@ class SecurityJsonFormatter(logging.Formatter):
             "actor_id": record.__dict__.get("actor_id"),
         }
         return json.dumps(payload, separators=(",", ":"), sort_keys=True)
+
+
+class PrivateLinksFilter(logging.Filter):
+    """Keep account tokens out of development server access logs."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        return "/account/" not in record.getMessage()

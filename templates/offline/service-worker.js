@@ -5,6 +5,7 @@ const STATIC_SHELL = [
   OFFLINE_URL,
   "{% static 'css/app.css' %}",
   "{% static 'js/pwa-shell.js' %}",
+  "{% static 'js/navigation.js' %}",
   "{% static 'js/offline-sales.js' %}",
   "{% static 'img/ife-app-icon.svg' %}",
 ];

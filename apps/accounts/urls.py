@@ -1,5 +1,6 @@
 from django.urls import path
 
+from apps.accounts import recovery
 from apps.accounts.views import (
     AccountPasswordChangeDoneView,
     AccountPasswordChangeView,
@@ -20,6 +21,8 @@ from apps.accounts.views import (
 app_name = "accounts"
 
 urlpatterns = [
+    path("recovery/create/", recovery.generate, name="recovery-create"),
+    path("recovery/use/", recovery.redeem, name="recovery-use"),
     path("register/", owner_registration, name="owner-registration"),
     path(
         "register/verify/<uuid:registration_id>/<str:raw_token>/",

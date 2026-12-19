@@ -12,6 +12,7 @@ from django.utils.translation import gettext_lazy as _
 from apps.businesses.models import Branch, Business, BusinessMembership
 from apps.catalog.models import ProductVariant
 from apps.sales.models import (
+    MANUAL_METHODS,
     Sale,
     SaleLine,
     SalePaymentMethod,
@@ -45,10 +46,11 @@ class SaleForm(forms.ModelForm):
     def scope_to_membership(self, membership: BusinessMembership) -> None:
         branch_field = cast(forms.ModelChoiceField, self.fields["branch"])
         branch_field.queryset = sale_branch_queryset(membership)
+        branch_field.empty_label = _("Choose a branch")
         if not self.is_bound:
             self.initial.setdefault("sale_date", timezone.localdate())
-            if branch_field.queryset.count() == 1:
-                self.initial.setdefault("branch", branch_field.queryset.first())
+            if not self.initial.get("branch") and branch_field.queryset.count() == 1:
+                self.initial["branch"] = branch_field.queryset.first()
 
 
 class SaleLineForm(forms.ModelForm):
@@ -128,27 +130,85 @@ SaleLineFormSet = inlineformset_factory(
 
 
 class SalePostForm(forms.Form):
+    split_cash = forms.DecimalField(
+        required=False,
+        max_digits=18,
+        decimal_places=2,
+        min_value=Decimal("0"),
+        label=_("Cash portion"),
+        widget=forms.NumberInput(attrs={"inputmode": "decimal", "placeholder": "0.00"}),
+    )
+    payment_checked = forms.BooleanField(required=False)
+    expected_total = forms.DecimalField(
+        required=False, max_digits=18, decimal_places=2, widget=forms.HiddenInput
+    )
+    cash_received = forms.DecimalField(
+        label=_("Cash received"),
+        required=False,
+        max_digits=18,
+        decimal_places=2,
+        min_value=Decimal("0"),
+        widget=forms.TextInput(
+            attrs={
+                "inputmode": "decimal",
+                "autocomplete": "off",
+                "placeholder": "0.00",
+                "maxlength": "19",
+            }
+        ),
+    )
     payment_method = forms.ChoiceField(
-        choices=SalePaymentMethod.choices,
+        choices=MANUAL_METHODS,
         label=_("Payment method"),
     )
     telebirr_reference = forms.CharField(
         required=False,
         max_length=120,
         label=_("Telebirr transaction reference"),
-        help_text=_("Required for Telebirr. This is manually entered operational evidence."),
+        help_text=_("Required for non-cash payments."),
     )
     idempotency_key = forms.UUIDField(widget=forms.HiddenInput)
 
-    def __init__(self, data: Mapping[str, object] | None = None) -> None:
+    def __init__(
+        self, data: Mapping[str, object] | None = None, *, total: Decimal | None = None
+    ) -> None:
         super().__init__(data=data)
+        self.total = total
         if not self.is_bound:
+            self.initial["expected_total"] = total
             self.initial["idempotency_key"] = uuid.uuid4()
 
     def clean(self) -> dict[str, object]:
         cleaned_data = super().clean() or {}
         method = cleaned_data.get("payment_method")
+        received = cleaned_data.get("cash_received")
+        if self.total is not None:
+            if "expected_total" in self.data and cleaned_data.get("expected_total") != self.total:
+                self.add_error(
+                    None, _("The total changed. Return to the draft and review the sale.")
+                )
+            if method == SalePaymentMethod.CASH:
+                if received is not None and received < self.total:
+                    self.add_error("cash_received", _("Collect the full amount before confirming."))
+                elif (
+                    "expected_total" in self.data
+                    and received is None
+                    and not self.has_error("cash_received")
+                ):
+                    self.add_error(
+                        "cash_received", _("Enter the cash received or choose Exact amount.")
+                    )
         reference = str(cleaned_data.get("telebirr_reference") or "").strip()
+        split = cleaned_data.get("split_cash")
+        if split and (method == "cash" or self.total is None or split >= self.total):
+            self.add_error("split_cash", _("Cash portion must be less than the total."))
+        if method in dict(MANUAL_METHODS) and method != "cash":
+            if not reference and method != "telebirr":
+                self.add_error("telebirr_reference", _("Enter the transaction reference."))
+            if not cleaned_data.get("payment_checked"):
+                self.add_error(
+                    "payment_checked", _("Check receipt of payment in the merchant account.")
+                )
         if method == SalePaymentMethod.TELEBIRR and not reference:
             self.add_error(
                 "telebirr_reference",
@@ -178,7 +238,7 @@ class BranchTelebirrProfileForm(forms.Form):
         help_text=_("Use the bounded identifier printed with the merchant QR."),
     )
     qr_image = forms.ImageField(
-        label=_("Telebirr merchant QR image"),
+        label=_("Static merchant QR image"),
         help_text=_("JPEG, PNG, or WebP. It is stored losslessly as a sanitized PNG."),
     )
 
@@ -198,7 +258,7 @@ class SaleFilterForm(forms.Form):
     search = forms.CharField(
         required=False,
         max_length=120,
-        label=_("Sale, receipt, or Telebirr reference"),
+        label=_("Sale, receipt, or transaction reference"),
     )
     branch = forms.ModelChoiceField(
         queryset=Branch.objects.none(),
@@ -211,7 +271,7 @@ class SaleFilterForm(forms.Form):
         label=_("Status"),
     )
     payment_method = forms.ChoiceField(
-        choices=(("", _("All payment methods")), *SalePaymentMethod.choices),
+        choices=(("", _("All payment methods")), *MANUAL_METHODS),
         required=False,
         label=_("Payment method"),
     )
@@ -355,14 +415,14 @@ SaleReturnLineFormSet = inlineformset_factory(
 
 class SaleReturnPostForm(forms.Form):
     refund_method = forms.ChoiceField(
-        choices=SalePaymentMethod.choices,
+        choices=MANUAL_METHODS,
         label=_("Refund evidence method"),
     )
     telebirr_reference = forms.CharField(
         required=False,
         max_length=120,
-        label=_("Telebirr refund transaction reference"),
-        help_text=_("Required for Telebirr. This is manually entered operational evidence."),
+        label=_("Transaction reference"),
+        help_text=_("Required for non-cash payments."),
     )
     idempotency_key = forms.UUIDField(widget=forms.HiddenInput)
 
@@ -375,10 +435,10 @@ class SaleReturnPostForm(forms.Form):
         cleaned_data = super().clean() or {}
         method = cleaned_data.get("refund_method")
         reference = str(cleaned_data.get("telebirr_reference") or "").strip()
-        if method == SalePaymentMethod.TELEBIRR and not reference:
+        if method in dict(MANUAL_METHODS) and method != "cash" and not reference:
             self.add_error(
                 "telebirr_reference",
-                _("Enter the Telebirr refund transaction reference."),
+                _("Enter the transaction reference."),
             )
         if method == SalePaymentMethod.CASH and reference:
             self.add_error(
@@ -394,6 +454,9 @@ class SaleReturnCancelForm(forms.Form):
 
 
 class SaleReturnReversalForm(forms.Form):
+    recovered = forms.BooleanField(
+        required=False, label=_("I received the entire cash refund back into the open drawer.")
+    )
     reason = forms.CharField(
         label=_("Reversal reason"),
         widget=forms.Textarea(attrs={"rows": 3}),

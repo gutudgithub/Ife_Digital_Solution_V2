@@ -19,7 +19,7 @@
     {% endif %}
     {% for field in form %}
       <div class="form-row">
-        {{ field.label_tag }}
+        {% include "includes/field_label.html" %}
         {{ field }}
         {% if field.errors %}
           <ul class="errorlist" id="{{ field.auto_id }}_errors" role="alert">

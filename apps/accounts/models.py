@@ -281,3 +281,12 @@ class AccessLifecycleEvent(models.Model):
         keep_parents: bool = False,
     ) -> tuple[int, dict[str, int]]:
         raise ValidationError(_("Access lifecycle events cannot be deleted."))
+
+
+class RecoveryCode(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
+    digest = models.CharField(max_length=64)
+    issued_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self) -> str:
+        return f"Recovery code for account {self.user_id}"

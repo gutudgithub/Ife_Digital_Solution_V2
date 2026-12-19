@@ -12,6 +12,7 @@ dependencies = [
     "boto3==1.43.85",
     "django-storages==1.14.6",
     "gunicorn==23.0.0",
+    "redis==6.4.0",
     "Pillow==12.3.0",
     "psycopg[binary]==3.2.13",
     "segno==1.6.6",

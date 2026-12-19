@@ -13,13 +13,16 @@
     <div class="action-row">
       <a class="button button--secondary" href="{% url 'catalog:variant-list' %}">{% translate "Product variants" %}</a>
       {% if can_manage_catalog %}
+        <a class="button button--secondary" href="{% url 'catalog:labels' %}">{% translate "Print labels" %}</a>
         <a class="button" href="{% url 'catalog:product-create' %}">{% translate "Add product" %}</a>
       {% endif %}
     </div>
   </div>
+  <input type="search" hidden data-catalog-filter aria-label="{% translate 'Search products' %}" placeholder="{% translate 'Search by product, size, color or SKU' %}">
+  <p hidden role="status" data-catalog-empty>{% translate "No matches. Try another name or SKU." %}</p>
   <section class="catalog-grid" aria-label="{% translate 'Product catalog' %}">
     {% for product in products %}
-      <article class="card catalog-card">
+      <article class="card catalog-card" data-catalog-item="{% for variant in product.variants.all %}{{ variant.sku }} {% endfor %}">
         <div class="catalog-card__image">
           {% with image=product.current_images.0 %}
             {% if image %}

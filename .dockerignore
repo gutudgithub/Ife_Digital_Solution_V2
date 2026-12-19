@@ -12,3 +12,16 @@ coverage.xml
 htmlcov
 media
 staticfiles
+
+catalog_media/
+private_media/
+.env.*
+!.env.example
+*.ife
+*.key
+*.pem
+*.dump
+*.sqlite3-*
+credentials/
+secrets/
+evidence/

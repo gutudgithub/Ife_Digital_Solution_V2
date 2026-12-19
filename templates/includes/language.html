@@ -1,0 +1,14 @@
+{% load i18n %}
+<form method="post" action="{% url 'set_language' %}" class="language-switcher"
+      data-warning="{% translate 'Changing language reloads this page. Discard unsaved changes?' %}">
+  {% csrf_token %}
+  <input name="next" type="hidden" value="{{ request.get_full_path }}">
+  <label class="visually-hidden" for="{{ switch_id }}">{% translate "Language" %}</label>
+  <select id="{{ switch_id }}" name="language">
+    {% get_current_language as CURRENT_LANGUAGE %}
+    {% for code, name in LANGUAGES %}
+      <option lang="{{ code }}" value="{{ code }}"{% if code == CURRENT_LANGUAGE %} selected{% endif %}>{{ name }}</option>
+    {% endfor %}
+  </select>
+  <button class="link-button" type="submit">{% translate "Change language" %}</button>
+</form>

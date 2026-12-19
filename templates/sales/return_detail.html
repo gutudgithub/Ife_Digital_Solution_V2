@@ -41,7 +41,7 @@
         <p><strong>{% translate "Method" %}:</strong> {{ sale_return.refund.get_method_display }}</p>
         <p><strong>{% translate "Amount" %}:</strong> ETB {{ sale_return.refund.amount|floatformat:2 }}</p>
         {% if sale_return.refund.telebirr_reference %}
-          <p><strong>{% translate "Telebirr refund reference" %}:</strong> {{ sale_return.refund.telebirr_reference }}</p>
+          <p><strong>{% translate "Transaction reference" %}:</strong> {{ sale_return.refund.telebirr_reference }}</p>
         {% endif %}
         <p class="muted">{% translate "This is manually entered operational evidence. It does not verify provider acceptance, completion, settlement, or reconciliation." %}</p>
       </article>

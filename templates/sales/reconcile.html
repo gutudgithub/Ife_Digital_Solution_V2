@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block content %}
+<h1>{% translate "Daily reconciliation" %}</h1>
+<p>{% translate "Compare each reference and amount with your merchant statement. This report does not verify deposits." %}</p>
+<form class="action-row" method="get"><label>{% translate "Date" %}<input type="date" name="day" value="{{ day|date:'Y-m-d' }}" required></label><button class="button">{% translate "View" %}</button></form>
+<section class="card section-gap"><h2>{% translate "Transfers" %} · ETB {{ incoming|floatformat:2 }}</h2>
+{% for p in payments %}<p>{{ p.branch.name }} · <a href="{% url 'sales:sale-detail' p.sale_id %}">{{ p.sale.internal_number }}</a> · {{ p.get_method_display }} · {{ p.telebirr_reference }} · <strong>ETB {{ p.electronic_amount|floatformat:2 }}</strong></p>{% endfor %}</section>
+<section class="card section-gap"><h2>{% translate "Refunds" %} · ETB {{ outgoing|floatformat:2 }}</h2>
+{% for r in refunds %}<p>{{ r.branch.name }} · <a href="{% url 'sales:return-detail' r.sale_return_id %}">{{ r.sale_return.internal_number }}</a> · {{ r.sale_return.get_status_display }} · {{ r.get_method_display }} · {{ r.telebirr_reference }} · <strong>ETB {{ r.amount|floatformat:2 }}</strong></p>{% endfor %}</section>
+{% endblock %}

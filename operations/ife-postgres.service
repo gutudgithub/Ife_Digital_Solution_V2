@@ -1,0 +1,9 @@
+[Unit]
+Description=Ife PostgreSQL encrypted offsite backup
+After=docker.service network-online.target
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/ife
+EnvironmentFile=/etc/ife/backup.env
+ExecStart=/bin/bash /opt/ife/operations/postgres-backup.sh
+UMask=0077

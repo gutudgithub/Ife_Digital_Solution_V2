@@ -1,25 +1,44 @@
 {% extends "base.html" %}
 {% load i18n %}
 
-{% block title %}{% translate "Telebirr merchant QR" %} · {% translate "Ife Digital Solution" %}{% endblock %}
+{% block title %}{% translate "Payment settings" %} · {% translate "Ife Digital Solution" %}{% endblock %}
 
 {% block content %}
   <div class="page-heading">
     <div>
-      <p class="eyebrow">{% translate "Owner-controlled payment display" %}</p>
-      <h1>{% translate "Telebirr merchant QR" %}</h1>
-      <p class="muted">{% translate "The system does not contact Telebirr or verify settlement. Activation only confirms that the owner test-scanned the displayed merchant QR." %}</p>
+      <p class="eyebrow">{% translate "Checkout" %}</p>
+      <h1>{% translate "Payment settings" %}</h1>
+      <p class="muted">{% translate "Choose the first payment option for each branch. Cashiers can switch for any sale." %}</p>
     </div>
   </div>
   <section class="card">
+    <h2>{% translate "Default payment method" %}</h2>
+    {% for branch in branches %}
+      <form method="post" class="form-card section-gap">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="preference">
+        <input type="hidden" name="branch" value="{{ branch.id }}">
+        <label for="method-{{ branch.id }}">{{ branch.name }}</label>
+        <div class="action-row">
+          <select name="method" id="method-{{ branch.id }}" required>
+            {% if not branch.checkoutpreference %}<option value="" selected disabled>{% translate "Choose a default" %}</option>{% endif %}
+            {% for code,label in methods %}<option value="{{ code }}" {% if branch.checkoutpreference.method == code %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+          <button class="button" type="submit">{% translate "Save" %}</button>
+        </div>
+      </form>
+    {% endfor %}
+  </section>
+  <section class="card section-gap">
     <h2>{% translate "Upload or replace a branch QR" %}</h2>
+    <p class="muted">{% translate "Use a printed QR or upload one static code per branch. Test-scan the code and check the recipient before activation." %}</p>
     <form method="post" enctype="multipart/form-data" class="form-card">
       {% csrf_token %}
       {% include "includes/form_fields.html" %}
       <button class="button" type="submit">{% translate "Save inactive QR" %}</button>
     </form>
   </section>
-  <section class="catalog-grid section-gap" aria-label="{% translate 'Configured Telebirr merchant QR profiles' %}">
+  <section class="catalog-grid section-gap" aria-label="{% translate 'Static QR' %}">
     {% for profile in profiles %}
       <article class="card catalog-card">
         <p class="eyebrow">{{ profile.branch.name }}</p>
@@ -27,7 +46,7 @@
         <p>{{ profile.merchant_identifier }}</p>
         <img class="payment-qr"
              src="{% url 'sales:telebirr-qr' profile.id %}"
-             alt="{% blocktranslate trimmed with merchant=profile.merchant_display_name %}Telebirr merchant QR for {{ merchant }}{% endblocktranslate %}">
+             alt="{% blocktranslate trimmed with merchant=profile.merchant_display_name %}Merchant QR for {{ merchant }}{% endblocktranslate %}">
         <p>
           {% if profile.is_active %}
             <strong>{% translate "Active for cashier display" %}</strong>
@@ -54,7 +73,7 @@
         </div>
       </article>
     {% empty %}
-      <div class="card"><p>{% translate "No Telebirr merchant QR has been configured." %}</p></div>
+      <div class="card"><p>{% translate "No merchant QR has been uploaded." %}</p></div>
     {% endfor %}
   </section>
 {% endblock %}

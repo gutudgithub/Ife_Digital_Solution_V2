@@ -242,7 +242,8 @@ class StageTwoViewTests(TestCase):
         response = client.get(reverse("inventory:inventory-list"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "2.000")
+        self.assertContains(response, f"<td>2 {self.variant.get_stock_unit_display()}</td>")
+        self.assertNotContains(response, "2.000 ")
         self.assertNotContains(response, "Average cost")
         self.assertNotContains(response, "Inventory value")
         self.assertNotContains(response, "700.00")

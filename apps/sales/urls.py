@@ -5,6 +5,7 @@ from apps.sales import views
 app_name = "sales"
 
 urlpatterns = [
+    path("reconcile/", views.reconcile, name="reconcile"),
     path("", views.sale_list, name="sale-list"),
     path("telebirr/", views.telebirr_settings, name="telebirr-settings"),
     path(

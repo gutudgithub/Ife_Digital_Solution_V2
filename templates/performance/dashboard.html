@@ -1,54 +1,64 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n static %}
 
 {% block title %}{% translate "Performance intelligence" %}{% endblock %}
 
+{% block page_styles %}
+  <link rel="stylesheet" href="{% static 'css/performance.css' %}">
+{% endblock %}
 {% block content %}
+  <div class="insights">
   <div class="page-heading">
     <div>
       <h1>{% translate "Performance intelligence" %}</h1>
-      <p>{% translate "Reconciled operational performance from immutable sales, return, cost, and expense evidence." %}</p>
+      {% if report %}<p class="context">{{ report.selection.branch_label }} · {{ report.selection.start_date|date:"Y-m-d" }} – {{ report.selection.end_date|date:"Y-m-d" }} · {% translate "Generated" %} {{ report.generated_at|date:"H:i" }}</p>{% endif %}
     </div>
     {% if report %}
       <div class="button-row print-hidden">
-        <a class="button button-secondary" href="{% url 'performance:time-series-csv' %}?{{ request.GET.urlencode }}">{% translate "Export time buckets" %}</a>
-        <a class="button button-secondary" href="{% url 'performance:products-csv' %}?{{ request.GET.urlencode }}">{% translate "Export products" %}</a>
+        <a class="button button--secondary" href="{% url 'performance:time-series-csv' %}?{{ request.GET.urlencode }}">{% translate "Export time buckets" %}</a>
+        <a class="button button--secondary" href="{% url 'performance:products-csv' %}?{{ request.GET.urlencode }}">{% translate "Export products" %}</a>
         <a class="button" href="{% url 'performance:print' %}?{{ request.GET.urlencode }}">{% translate "Print summary" %}</a>
       </div>
     {% endif %}
   </div>
 
-  <section class="card print-hidden" aria-labelledby="performance-filter-title">
-    <h2 id="performance-filter-title">{% translate "Report filters" %}</h2>
+  <div class="report-toolbar print-hidden">
+    <div class="periods" hidden data-today="{% now 'Y-m-d' %}">
+      <button type="button" data-days="7">{% translate "7 days" %}</button>
+      <button type="button" data-days="30">{% translate "30 days" %}</button>
+      <button type="button" data-days="90">{% translate "90 days" %}</button>
+      <button type="button" data-days="365">{% translate "365 days" %}</button>
+    </div>
+    <details class="report-filters"{% if not report or request.GET.product_search or request.GET.branch %} open{% endif %}>
+    <summary>{% translate "Report filters" %}</summary>
+
     <form method="get" class="filter-form">
       {% if filter_form.non_field_errors %}
         <div class="errorlist" role="alert">{{ filter_form.non_field_errors }}</div>
       {% endif %}
       {% for field in filter_form %}
         <div class="form-field">
-          {{ field.label_tag }}
+          {% include "includes/field_label.html" %}
           {{ field }}
           {{ field.errors }}
         </div>
       {% endfor %}
-      <button type="submit">{% translate "Apply filters" %}</button>
+      <button class="button" type="submit">{% translate "Apply filters" %}</button>
     </form>
-  </section>
-
+    </details>
+  </div>
   {% if report %}
-    <div class="report-context">
-      <strong>{{ report.selection.start_date }} – {{ report.selection.end_date }}</strong>
-      <span>{{ report.selection.branch_label }}</span>
-      <span>{% translate "Generated" %}: {{ report.generated_at|date:"DATETIME_FORMAT" }}</span>
-    </div>
-
     {% include "performance/_summary.html" %}
 
-    <div class="grid chart-grid">
+    {% include "performance/_explore.html" %}
+    <div class="grid chart-grid" data-static-graphs>
       {% include "performance/_line_chart.html" with chart=money_chart %}
       {% include "performance/_line_chart.html" with chart=percentage_chart %}
     </div>
-    {% include "performance/_time_table.html" %}
+    <details class="exact" open>
+      <summary>{% translate "Exact time-series values" %}</summary>
+      {% include "performance/_time_table.html" %}
+    </details>
     {% include "performance/_product_table.html" %}
 
     <div class="grid report-two-column">
@@ -171,4 +181,8 @@
       <p>{% blocktranslate trimmed with version=report.formula_version %}Formula version: {{ version }}.{% endblocktranslate %}</p>
     </aside>
   {% endif %}
+  </div>
+{% endblock %}
+{% block extra_scripts %}
+  <script src="{% static 'js/performance.js' %}" defer></script>
 {% endblock %}

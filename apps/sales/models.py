@@ -39,6 +39,29 @@ class SalePaymentMethod(models.TextChoices):
     TELEBIRR = "telebirr", _("Telebirr")
 
 
+MANUAL_METHODS = [("cash", _("Cash")), ("static_qr", _("Static QR")), ("telebirr", _("Telebirr"))]
+BANK_METHODS = [
+    ("cbe", _("CBE")),
+    ("cbebirr", _("CBEBirr")),
+    ("awash", _("Awash Bank")),
+    ("other_bank", _("Other bank")),
+]
+MANUAL_METHODS.extend(BANK_METHODS)
+REFERENCE_METHODS = ("telebirr", "static_qr", *dict(BANK_METHODS))
+CHECKOUT_VALUES = ["cash", *REFERENCE_METHODS]
+
+
+class CheckoutPreference(models.Model):
+    business = models.ForeignKey(Business, on_delete=models.CASCADE)
+    branch = models.OneToOneField(Branch, on_delete=models.CASCADE)
+    method = models.CharField(max_length=16, choices=MANUAL_METHODS)
+    updated_by = models.ForeignKey(BusinessMembership, on_delete=models.PROTECT)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self) -> str:
+        return f"{self.branch} · {self.get_method_display()}"
+
+
 class TelebirrProfileAction(models.TextChoices):
     CREATED = "created", _("Created")
     REPLACED = "replaced", _("Replaced")
@@ -426,7 +449,9 @@ class SalePayment(models.Model):
         related_name="sale_payments",
     )
     sale = models.OneToOneField(Sale, on_delete=models.PROTECT, related_name="payment")
-    method = models.CharField(max_length=16, choices=SalePaymentMethod.choices)
+    split_cash = models.DecimalField(max_digits=18, decimal_places=2, default=Decimal("0.00"))
+
+    method = models.CharField(max_length=16, choices=MANUAL_METHODS)
     amount = models.DecimalField(max_digits=18, decimal_places=2)
     telebirr_reference = models.CharField(max_length=120, blank=True)
     telebirr_reference_normalized = models.CharField(max_length=120, blank=True)
@@ -441,12 +466,21 @@ class SalePayment(models.Model):
         ordering = ("-posted_at",)
         constraints = [
             models.CheckConstraint(
-                condition=Q(method__in=SalePaymentMethod.values),
+                condition=Q(method__in=CHECKOUT_VALUES),
                 name="sales_payment_method_is_valid",
             ),
             models.CheckConstraint(
                 condition=Q(amount__gt=Decimal("0.00")),
                 name="sales_payment_amount_positive",
+            ),
+            models.CheckConstraint(
+                condition=Q(split_cash=0)
+                | (
+                    Q(method__in=REFERENCE_METHODS)
+                    & Q(split_cash__gt=0)
+                    & Q(split_cash__lt=models.F("amount"))
+                ),
+                name="sales_valid_split_cash",
             ),
             models.CheckConstraint(
                 condition=(
@@ -456,7 +490,7 @@ class SalePayment(models.Model):
                         telebirr_reference_normalized="",
                     )
                     | (
-                        Q(method=SalePaymentMethod.TELEBIRR)
+                        Q(method__in=REFERENCE_METHODS)
                         & ~Q(telebirr_reference="")
                         & ~Q(telebirr_reference_normalized="")
                     )
@@ -465,7 +499,7 @@ class SalePayment(models.Model):
             ),
             models.UniqueConstraint(
                 fields=("business", "telebirr_reference_normalized"),
-                condition=Q(method=SalePaymentMethod.TELEBIRR),
+                condition=Q(method__in=REFERENCE_METHODS),
                 name="sales_unique_telebirr_reference_per_business",
             ),
         ]
@@ -514,6 +548,10 @@ class SalePayment(models.Model):
         if errors:
             raise ValidationError(errors)
 
+    @property
+    def electronic_amount(self) -> Decimal:
+        return self.amount - self.split_cash if self.method != "cash" else Decimal("0.00")
+
 
 class InternalReceipt(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -530,7 +568,7 @@ class InternalReceipt(models.Model):
     sale = models.OneToOneField(Sale, on_delete=models.PROTECT, related_name="receipt")
     internal_number = models.CharField(max_length=40)
     total_amount = models.DecimalField(max_digits=18, decimal_places=2)
-    payment_method = models.CharField(max_length=16, choices=SalePaymentMethod.choices)
+    payment_method = models.CharField(max_length=16, choices=MANUAL_METHODS)
     telebirr_reference = models.CharField(max_length=120, blank=True)
     issued_by = models.ForeignKey(
         BusinessMembership,
@@ -551,7 +589,7 @@ class InternalReceipt(models.Model):
                 name="sales_receipt_total_positive",
             ),
             models.CheckConstraint(
-                condition=Q(payment_method__in=SalePaymentMethod.values),
+                condition=Q(payment_method__in=CHECKOUT_VALUES),
                 name="sales_receipt_payment_method_is_valid",
             ),
         ]
@@ -1104,7 +1142,7 @@ class SaleRefundEvidence(models.Model):
         on_delete=models.PROTECT,
         related_name="refund",
     )
-    method = models.CharField(max_length=16, choices=SalePaymentMethod.choices)
+    method = models.CharField(max_length=16, choices=MANUAL_METHODS)
     amount = models.DecimalField(max_digits=18, decimal_places=2)
     telebirr_reference = models.CharField(max_length=120, blank=True)
     telebirr_reference_normalized = models.CharField(max_length=120, blank=True)
@@ -1119,7 +1157,7 @@ class SaleRefundEvidence(models.Model):
         ordering = ("-posted_at",)
         constraints = [
             models.CheckConstraint(
-                condition=Q(method__in=SalePaymentMethod.values),
+                condition=Q(method__in=CHECKOUT_VALUES),
                 name="sales_refund_method_is_valid",
             ),
             models.CheckConstraint(
@@ -1134,7 +1172,7 @@ class SaleRefundEvidence(models.Model):
                         telebirr_reference_normalized="",
                     )
                     | (
-                        Q(method=SalePaymentMethod.TELEBIRR)
+                        Q(method__in=REFERENCE_METHODS)
                         & ~Q(telebirr_reference="")
                         & ~Q(telebirr_reference_normalized="")
                     )
@@ -1143,7 +1181,7 @@ class SaleRefundEvidence(models.Model):
             ),
             models.UniqueConstraint(
                 fields=("business", "telebirr_reference_normalized"),
-                condition=Q(method=SalePaymentMethod.TELEBIRR),
+                condition=Q(method__in=REFERENCE_METHODS),
                 name="sales_unique_refund_reference_per_business",
             ),
         ]
@@ -1226,7 +1264,7 @@ class InternalReturnReceipt(models.Model):
     )
     internal_number = models.CharField(max_length=40)
     total_amount = models.DecimalField(max_digits=18, decimal_places=2)
-    refund_method = models.CharField(max_length=16, choices=SalePaymentMethod.choices)
+    refund_method = models.CharField(max_length=16, choices=MANUAL_METHODS)
     telebirr_reference = models.CharField(max_length=120, blank=True)
     issued_by = models.ForeignKey(
         BusinessMembership,
@@ -1247,7 +1285,7 @@ class InternalReturnReceipt(models.Model):
                 name="sales_return_receipt_total_positive",
             ),
             models.CheckConstraint(
-                condition=Q(refund_method__in=SalePaymentMethod.values),
+                condition=Q(refund_method__in=CHECKOUT_VALUES),
                 name="sales_return_receipt_method_valid",
             ),
         ]
@@ -1332,7 +1370,7 @@ class SaleReturnReversal(models.Model):
         related_name="return_reversal",
     )
     reason = models.TextField()
-    refund_method = models.CharField(max_length=16, choices=SalePaymentMethod.choices)
+    refund_method = models.CharField(max_length=16, choices=MANUAL_METHODS)
     refund_amount = models.DecimalField(max_digits=18, decimal_places=2)
     telebirr_reference = models.CharField(max_length=120, blank=True)
     reversed_by = models.ForeignKey(
@@ -1346,7 +1384,7 @@ class SaleReturnReversal(models.Model):
         ordering = ("-posted_at",)
         constraints = [
             models.CheckConstraint(
-                condition=Q(refund_method__in=SalePaymentMethod.values),
+                condition=Q(refund_method__in=CHECKOUT_VALUES),
                 name="sales_return_reversal_method_valid",
             ),
             models.CheckConstraint(

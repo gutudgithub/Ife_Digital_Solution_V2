@@ -1,0 +1,10 @@
+[Unit]
+Description=Hourly Ife V2 backup with catch-up after login
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

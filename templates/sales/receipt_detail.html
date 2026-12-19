@@ -38,7 +38,7 @@
           {% for line in lines %}
             <tr>
               <td>{{ line.product_name_snapshot }}<br><span class="muted">{{ line.sku_snapshot }}</span></td>
-              <td>{{ line.quantity }} {{ line.get_unit_snapshot_display }}</td>
+              <td>{{ line.quantity|floatformat:"-3" }} {{ line.get_unit_snapshot_display }}</td>
               <td>ETB {{ line.selling_unit_price|floatformat:2 }}</td>
               <td>ETB {{ line.line_total|floatformat:2 }}</td>
             </tr>
@@ -50,9 +50,10 @@
       </table>
     </div>
     <p><strong>{% translate "Payment method" %}:</strong> {{ receipt.get_payment_method_display }}</p>
+    {% if receipt.sale.payment.split_cash %}<p>{% translate "Cash" %} · ETB {{ receipt.sale.payment.split_cash|floatformat:2 }} + {{ receipt.sale.payment.get_method_display }} · ETB {{ receipt.sale.payment.electronic_amount|floatformat:2 }}</p>{% endif %}
     {% if receipt.telebirr_reference %}
-      <p><strong>{% translate "Telebirr reference" %}:</strong> {{ receipt.telebirr_reference }}</p>
-      <p class="muted">{% translate "The Telebirr reference was entered manually and is not provider verification." %}</p>
+      <p><strong>{% translate "Transaction reference" %}:</strong> {{ receipt.telebirr_reference }}</p>
+      <p class="muted">{% translate "Payment confirmed manually by the cashier." %}</p>
     {% endif %}
     {% if public_url %}
       <section class="card">

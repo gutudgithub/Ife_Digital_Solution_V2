@@ -1,0 +1,34 @@
+{% load i18n %}
+<section class="card explore" hidden aria-labelledby="trend-heading">
+  <div class="plot-head">
+    <h2 id="trend-heading">{% translate "Performance over time" %}</h2>
+    <div class="mode">
+      <button type="button" data-mode="amounts" aria-pressed="true">ETB</button>
+      <button type="button" data-mode="rates" aria-pressed="false">{% translate "Margins and growth" %} %</button>
+    </div>
+  </div>
+  <div class="plot-controls">
+    <div class="series">
+      <button type="button" aria-pressed="true" data-amounts="{% translate 'Net sales' %}"><i></i><span>{% translate "Net sales" %}</span><b></b></button>
+      <button type="button" aria-pressed="true" data-amounts="{% translate 'Gross operating result' %}"><i></i><span>{% translate "Gross operating result" %}</span><b></b></button>
+      <button type="button" aria-pressed="true" data-amounts="{% translate 'Operational net result' %}"><i></i><span>{% translate "Operational net result" %}</span><b></b></button>
+      <button type="button" aria-pressed="true" data-rates="{% translate 'Gross margin' %}" hidden><i></i><span>{% translate "Gross margin" %}</span><b></b></button>
+      <button type="button" aria-pressed="true" data-rates="{% translate 'Operating margin' %}" hidden><i></i><span>{% translate "Operating margin" %}</span><b></b></button>
+      <button type="button" aria-pressed="true" data-rates="{% translate 'Net-sales growth' %}" hidden><i></i><span>{% translate "Net-sales growth" %}</span><b></b></button>
+    </div>
+    <div class="stepper">
+      <button type="button" aria-label="{% translate 'Previous' %}">‹</button>
+      <strong></strong>
+      <button type="button" aria-label="{% translate 'Next' %}">›</button>
+    </div>
+  </div>
+  <div class="plot" tabindex="0" role="slider" aria-label="{% translate 'Period' %}" aria-valuemin="1" aria-describedby="trend-help">
+    <svg aria-hidden="true"></svg>
+    <p hidden data-flat>{% translate "All selected values are zero. Try a wider date range." %}</p>
+    <p hidden data-missing>{% translate "No chart values are available for this range." %}</p>
+  </div>
+  <div class="plot-footer">
+    <span id="trend-help">{% translate "Hover, tap or use arrow keys to inspect a period. Select a metric to hide or show it." %}</span>
+    <button type="button" data-reset>{% translate "Reset chart" %}</button>
+  </div>
+</section>

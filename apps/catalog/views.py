@@ -25,6 +25,29 @@ from config.rate_limit import rate_limit
 
 
 @login_required
+@require_safe
+def labels(request: HttpRequest) -> HttpResponse:
+    tenant = cast(TenantRequest, request)
+    membership = tenant.active_membership
+    business = tenant.active_business
+    if business is None or membership is None or not membership.can_manage_catalog:
+        raise PermissionDenied(_("Owner or manager permission is required."))
+    variants = (
+        ProductVariant.objects.filter(
+            business=business,
+            product__business=business,
+            product__is_active=True,
+            is_active=True,
+        )
+        .select_related("product")
+        .order_by("product__name", "sku")
+    )
+    response = render(request, "catalog/labels.html", {"variants": variants})
+    response["Cache-Control"] = "private, no-store"
+    return response
+
+
+@login_required
 def product_list(request: HttpRequest) -> HttpResponse:
     tenant_request = cast(TenantRequest, request)
     if tenant_request.active_business is None or tenant_request.active_membership is None:
