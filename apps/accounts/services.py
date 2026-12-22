@@ -38,6 +38,7 @@ from apps.public_profiles.services import public_origin
 class RegistrationSubmission:
     registration: OwnerRegistration | None
     raw_token: str
+    existing_user: User | None = None
 
 
 @dataclass(frozen=True)
@@ -202,7 +203,7 @@ def submit_owner_registration(
     user = User.objects.select_for_update().filter(email=normalized_email).first()
     if user is not None:
         if user.is_active or user.business_memberships.exists():
-            return RegistrationSubmission(registration=None, raw_token="")
+            return RegistrationSubmission(registration=None, raw_token="", existing_user=user)
         try:
             registration = OwnerRegistration.objects.select_for_update().get(user=user)
         except OwnerRegistration.DoesNotExist:
@@ -283,6 +284,25 @@ def send_owner_verification_email(
         % {"url": verification_url},
         from_email=settings.DEFAULT_FROM_EMAIL,
         recipient_list=[registration.user.email],
+        fail_silently=False,
+    )
+
+
+def send_existing_account_email(*, user: User) -> None:
+    send_mail(
+        subject=_("You already have an Ife account"),
+        message=_(
+            "Someone, possibly you, tried to create a new Ife business account with this "
+            "email address. This email already has an Ife account, so no new account was "
+            "created.\n\nSign in: %(login_url)s\nForgot your password? %(reset_url)s\n\n"
+            "If this was not you, you can ignore this email. Your account has not changed."
+        )
+        % {
+            "login_url": _absolute_url(reverse("login")),
+            "reset_url": _absolute_url(reverse("accounts:password-reset")),
+        },
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        recipient_list=[user.email],
         fail_silently=False,
     )
 

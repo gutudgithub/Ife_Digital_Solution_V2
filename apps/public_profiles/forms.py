@@ -28,11 +28,13 @@ class PublicProfileForm(forms.Form):
     map_url = forms.URLField(
         required=False,
         assume_scheme="https",
+        label=_("Map link"),
         help_text=_("Use an HTTPS map link. No map is embedded."),
     )
     supported_languages = forms.MultipleChoiceField(
         choices=PublicLanguage.choices,
         widget=forms.CheckboxSelectMultiple,
+        label=_("Supported languages"),
     )
 
     def clean(self) -> dict[str, object]:
@@ -78,9 +80,9 @@ OpeningHourFormSet = forms.formset_factory(OpeningHourForm, extra=0, min_num=7, 
 
 
 class ContactLinkForm(forms.Form):
-    link_type = forms.ChoiceField(choices=ContactLinkType.choices)
+    link_type = forms.ChoiceField(choices=ContactLinkType.choices, label=_("Link type"))
     label = forms.CharField(max_length=80, required=False)
-    url = forms.URLField(required=False, assume_scheme="https")
+    url = forms.URLField(required=False, assume_scheme="https", label=_("URL"))
     is_active = forms.BooleanField(required=False, initial=True)
 
     def clean(self) -> dict[str, object]:
@@ -121,7 +123,10 @@ class IndexingPreferenceForm(forms.Form):
 
 
 class VerificationRequestForm(forms.Form):
-    indicator_type = forms.ChoiceField(choices=VerificationType.choices)
+    indicator_type = forms.ChoiceField(
+        choices=VerificationType.choices,
+        label=_("Verification type"),
+    )
     reason = forms.CharField(
         max_length=1000,
         widget=forms.Textarea(attrs={"rows": 4}),
@@ -174,7 +179,10 @@ class SuspensionForm(forms.Form):
 
 
 class VerificationLifecycleForm(forms.Form):
-    indicator_type = forms.ChoiceField(choices=VerificationType.choices)
+    indicator_type = forms.ChoiceField(
+        choices=VerificationType.choices,
+        label=_("Verification type"),
+    )
     action = forms.ChoiceField(
         choices=(
             ("renew", _("Renew")),

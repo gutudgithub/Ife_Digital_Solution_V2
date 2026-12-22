@@ -10674,3 +10674,151 @@ msgstr "Kuusaa haaromsuun hin dandaʼamne. Irra deebiʼaa yaalaa."
 
 msgid "Stock refreshed."
 msgstr "Kuusaan haaromeera."
+
+#. Draft translation; needs native-speaker review.
+#: apps/attendance/forms.py
+msgid "Work date"
+msgstr "Guyyaa hojii"
+
+#. Draft translation; needs native-speaker review.
+#: apps/attendance/forms.py
+msgid "Check in at"
+msgstr "Yeroo seensaa"
+
+#. Draft translation; needs native-speaker review.
+#: apps/attendance/forms.py
+msgid "Check out at"
+msgstr "Yeroo ba’iinsaa"
+
+#. Draft translation; needs native-speaker review.
+#: apps/expenses/forms.py
+msgid "Settlement type"
+msgstr "Gosa herrega xumuraa"
+
+#. Draft translation; needs native-speaker review.
+#: apps/expenses/services.py
+msgid "Active supplier payments"
+msgstr "Kaffaltiiwwan dhiyeessituu hin haqamne"
+
+#. Draft translation; needs native-speaker review.
+#: apps/expenses/services.py
+msgid "Active supplier refunds"
+msgstr "Maallaqa dhiyeessituu irraa deebi’e kan hin haqamne"
+
+#. Draft translation; needs native-speaker review.
+#: apps/inventory/forms.py
+msgid "Operation type"
+msgstr "Gosa sochii"
+
+#. Draft translation; needs native-speaker review.
+#: apps/public_profiles/forms.py
+msgid "Map link"
+msgstr "Liinkii kaartaa"
+
+#. Draft translation; needs native-speaker review.
+#: apps/public_profiles/forms.py
+msgid "Supported languages"
+msgstr "Afaanota deeggaraman"
+
+#. Draft translation; needs native-speaker review.
+#: apps/public_profiles/forms.py
+msgid "Link type"
+msgstr "Gosa liinkii"
+
+#. Draft translation; needs native-speaker review.
+#: apps/public_profiles/forms.py
+msgid "URL"
+msgstr "Teessoo weebii (URL)"
+
+#. Draft translation; needs native-speaker review.
+#: apps/public_profiles/forms.py
+msgid "Verification type"
+msgstr "Gosa mirkaneessaa"
+
+#. Draft translation; needs native-speaker review.
+#: apps/sales/services.py
+msgid "Select a payment method."
+msgstr "Mala kaffaltii filadhu."
+
+#. Draft translation; needs native-speaker review.
+#: templates/catalog/labels.html
+#, python-format
+msgid "Set copies for each item. Print at 100%% scale."
+msgstr "Meeshaa tokkoon tokkoon isaaf baay’ina koppii kaa’i. Safartuu 100%% irratti maxxansi."
+
+#. Draft translation; needs native-speaker review.
+#: apps/accounts/services.py
+msgid "You already have an Ife account"
+msgstr "Herrega Ife duraan qabda"
+
+#. Draft translation; needs native-speaker review.
+#: apps/accounts/services.py
+#, python-format
+msgid ""
+"Someone, possibly you, tried to create a new Ife business account with this email address. This email already has an Ife account, so no new account was created.\n"
+"\n"
+"Sign in: %(login_url)s\n"
+"Forgot your password? %(reset_url)s\n"
+"\n"
+"If this was not you, you can ignore this email. Your account has not changed."
+msgstr ""
+"Namni tokko, tarii ati, teessoo imeelii kanaan herrega daldalaa Ife haaraa uumuuf yaaleera. Imeeliin kun duraan herrega Ife waan qabuuf herregni haaraan hin uumamne.\n"
+"\n"
+"Seeni: %(login_url)s\n"
+"Jecha icciitii dagattanii? %(reset_url)s\n"
+"\n"
+"Kun ati yoo hin taane, imeelii kana dhiisuu dandeessa. Herregni kee hin jijjiiramne."
+
+#. Draft translation; needs native-speaker review.
+#: templates/accounts/owner_registration_submitted.html
+msgid "We have sent an email to this address. For a new account it contains a verification link. If the address already has an Ife account, the email explains how to sign in or reset the password instead."
+msgstr "Teessoo kanatti imeelii ergineerra. Herrega haaraaf liinkii mirkaneessaa qaba. Teessoon kun duraan herrega Ife yoo qabaate, imeeliin akkamitti akka seentu ykn jecha icciitii akka haaromsitu ibsa."
+
+#. Draft translation; needs native-speaker review.
+#: templates/accounts/signed_in_elsewhere.html
+msgid "Sign out first"
+msgstr "Dursa ba'i"
+
+#. Draft translation; needs native-speaker review.
+#: templates/accounts/signed_in_elsewhere.html
+#, python-format
+msgid "This device is still signed in as %(name)s."
+msgstr "Meeshaan kun ammallee maqaa %(name)s tiin seenee jira."
+
+#. Draft translation; needs native-speaker review.
+#: templates/accounts/signed_in_elsewhere.html
+msgid "To use this link with a different account, sign out first. You will return to this link afterwards."
+msgstr "Liinkii kana herrega biraatiin fayyadamuuf dursa ba'i. Booda gara liinkii kanaatti deebita."
+
+#. Draft translation; needs native-speaker review.
+#: templates/accounts/signed_in_elsewhere.html
+msgid "Sign out and continue"
+msgstr "Ba'iitii itti fufi"
+
+#. Draft translation; needs native-speaker review.
+#: templates/accounts/signed_in_elsewhere.html
+#, python-format
+msgid "Stay signed in as %(name)s"
+msgstr "Maqaa %(name)s tiin seenee turi"
+
+#. Draft translation; needs native-speaker review.
+#: templates/base.html
+msgid "Show password"
+msgstr "Jecha icciitii agarsiisi"
+
+#. Draft translation; needs native-speaker review.
+#: templates/base.html
+msgid "Hide password"
+msgstr "Jecha icciitii dhoksi"
+
+#. Draft translation; needs native-speaker review.
+#: templates/base.html
+#, python-format
+msgid "Signed in as %(name)s (%(role)s)"
+msgstr "Maqaa %(name)s (%(role)s) tiin seentee jirta"
+
+#. Draft translation; needs native-speaker review.
+#: templates/registration/login.html
+#, python-format
+msgid "This device is still signed in as %(name)s. Signing in with another account signs %(name)s out."
+msgstr "Meeshaan kun ammallee maqaa %(name)s tiin seenee jira. Herrega biraatiin seenuun %(name)s baasa."

@@ -52,7 +52,7 @@ from apps.expenses.services import (
     reverse_supplier_payment,
     reverse_supplier_return_settlement,
 )
-from apps.forms import add_accessible_error_attributes
+from apps.forms import add_accessible_error_attributes, error_text
 from apps.purchasing.models import Purchase, PurchaseReturn, PurchaseReturnStatus
 
 
@@ -110,7 +110,7 @@ def _category_form_response(
         try:
             saved.save()
         except ValidationError as error:
-            form.add_error(None, str(error))
+            form.add_error(None, error_text(error))
         else:
             messages.success(request, _("Expense category saved."))
             return redirect("expenses:category-list")
@@ -234,7 +234,7 @@ def _expense_form_response(
                     amount=cast(Decimal, form.cleaned_data["amount"]),
                 )
         except (PermissionDenied, ValidationError) as error:
-            form.add_error(None, str(error))
+            form.add_error(None, error_text(error))
         else:
             messages.success(request, _("Operating expense draft saved."))
             return redirect("expenses:expense-detail", expense_id=saved.id)
@@ -328,7 +328,7 @@ def expense_post(request: HttpRequest, expense_id: UUID) -> HttpResponse:
                 idempotency_key=cast(UUID, form.cleaned_data["idempotency_key"]),
             )
         except (PermissionDenied, ValidationError) as error:
-            form.add_error(None, str(error))
+            form.add_error(None, error_text(error))
         else:
             messages.success(request, _("Operating expense posted."))
             return redirect("expenses:expense-detail", expense_id=expense.id)
@@ -371,7 +371,7 @@ def expense_reverse(request: HttpRequest, expense_id: UUID) -> HttpResponse:
                 idempotency_key=cast(UUID, form.cleaned_data["idempotency_key"]),
             )
         except (PermissionDenied, ValidationError) as error:
-            form.add_error(None, str(error))
+            form.add_error(None, error_text(error))
         else:
             messages.success(request, _("Operating expense reversed."))
             return redirect("expenses:expense-detail", expense_id=expense.id)
@@ -443,7 +443,7 @@ def supplier_payment_create(request: HttpRequest, purchase_id: UUID) -> HttpResp
                 idempotency_key=cast(UUID, form.cleaned_data["idempotency_key"]),
             )
         except (PermissionDenied, ValidationError) as error:
-            form.add_error(None, str(error))
+            form.add_error(None, error_text(error))
         else:
             messages.success(request, _("Supplier payment posted."))
             return redirect("purchasing:purchase-detail", purchase_id=purchase.id)
@@ -479,7 +479,7 @@ def supplier_payment_reverse(request: HttpRequest, payment_id: UUID) -> HttpResp
                 idempotency_key=cast(UUID, form.cleaned_data["idempotency_key"]),
             )
         except (PermissionDenied, ValidationError) as error:
-            form.add_error(None, str(error))
+            form.add_error(None, error_text(error))
         else:
             messages.success(request, _("Supplier payment reversed."))
             return redirect("purchasing:purchase-detail", purchase_id=payment.purchase_id)
@@ -534,7 +534,7 @@ def return_settlement_create(request: HttpRequest, return_id: UUID) -> HttpRespo
                 idempotency_key=cast(UUID, form.cleaned_data["idempotency_key"]),
             )
         except (PermissionDenied, ValidationError) as error:
-            form.add_error(None, str(error))
+            form.add_error(None, error_text(error))
         else:
             messages.success(request, _("Supplier return settlement posted."))
             return redirect(
@@ -573,7 +573,7 @@ def return_settlement_reverse(request: HttpRequest, settlement_id: UUID) -> Http
                 idempotency_key=cast(UUID, form.cleaned_data["idempotency_key"]),
             )
         except (PermissionDenied, ValidationError) as error:
-            form.add_error(None, str(error))
+            form.add_error(None, error_text(error))
         else:
             messages.success(request, _("Supplier return settlement reversed."))
             return redirect(

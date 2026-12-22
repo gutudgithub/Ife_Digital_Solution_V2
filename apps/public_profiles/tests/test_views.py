@@ -46,6 +46,19 @@ class PublicProfileViewTests(PublicProfileTestMixin):
                 response = client.get(reverse("public_profiles:manage"))
                 self.assertEqual(response.status_code, 403)
 
+    def test_profile_form_labels_are_translated(self) -> None:
+        self.client.force_login(self.owner_user)
+        for language, supported_languages, map_link in (
+            ("am", "የሚደገፉ ቋንቋዎች", "የካርታ ሊንክ"),
+            ("om", "Afaanota deeggaraman", "Liinkii kaartaa"),
+        ):
+            with self.subTest(language=language):
+                self.client.post(reverse("set_language"), {"language": language, "next": "/"})
+                response = self.client.get(reverse("public_profiles:manage"))
+                self.assertContains(response, supported_languages)
+                self.assertContains(response, map_link)
+                self.assertNotContains(response, "Supported languages")
+
     def test_manager_page_has_no_owner_publication_controls(self) -> None:
         self.client.force_login(self.manager_user)
         response = self.client.get(reverse("public_profiles:manage"))

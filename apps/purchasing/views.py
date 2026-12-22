@@ -22,10 +22,13 @@ from apps.documents.provenance import (
 )
 from apps.expenses.models import SupplierPayment, SupplierReturnSettlement
 from apps.expenses.services import (
+    PURCHASE_SETTLEMENT_LABELS,
+    RETURN_SETTLEMENT_LABELS,
+    labelled_settlement_totals,
     purchase_return_settlement_totals,
     purchase_settlement_totals,
 )
-from apps.forms import add_accessible_error_attributes
+from apps.forms import add_accessible_error_attributes, error_text
 from apps.purchasing.forms import (
     BasePurchaseLineFormSet,
     PurchaseCostHistoryFilterForm,
@@ -380,7 +383,12 @@ def purchase_detail(request: HttpRequest, purchase_id: UUID) -> HttpResponse:
                 else None
             ),
             "settlement_totals": (
-                purchase_settlement_totals(purchase) if can_manage_settlement else None
+                labelled_settlement_totals(
+                    purchase_settlement_totals(purchase),
+                    PURCHASE_SETTLEMENT_LABELS,
+                )
+                if can_manage_settlement
+                else None
             ),
             "supplier_payments": (
                 SupplierPayment.objects.filter(
@@ -474,7 +482,7 @@ def purchase_receive(request: HttpRequest, purchase_id: UUID) -> HttpResponse:
                 ),
             )
         except (PermissionDenied, ValidationError) as error:
-            form.add_error(None, str(error))
+            form.add_error(None, error_text(error))
         else:
             messages.success(request, _("Purchase receipt posted."))
             return redirect("purchasing:purchase-detail", purchase_id=purchase.id)
@@ -537,7 +545,7 @@ def _purchase_return_form_response(
                 quantities=quantities,
             )
         except (PermissionDenied, ValidationError) as error:
-            form.add_error(None, str(error))
+            form.add_error(None, error_text(error))
         else:
             messages.success(request, _("Purchase return draft saved."))
             return redirect(
@@ -631,7 +639,10 @@ def purchase_return_detail(request: HttpRequest, return_id: UUID) -> HttpRespons
             "can_view_inventory_value": membership.can_manage_purchasing,
             "can_manage_settlement": can_manage_settlement,
             "settlement_totals": (
-                purchase_return_settlement_totals(purchase_return)
+                labelled_settlement_totals(
+                    purchase_return_settlement_totals(purchase_return),
+                    RETURN_SETTLEMENT_LABELS,
+                )
                 if can_manage_settlement
                 else None
             ),
@@ -667,7 +678,7 @@ def purchase_return_post(request: HttpRequest, return_id: UUID) -> HttpResponse:
                 idempotency_key=cast(UUID, form.cleaned_data["idempotency_key"]),
             )
         except (PermissionDenied, ValidationError) as error:
-            form.add_error(None, str(error))
+            form.add_error(None, error_text(error))
         else:
             messages.success(request, _("Purchase return posted."))
             return redirect("purchasing:purchase-return-detail", return_id=purchase_return.id)
@@ -720,7 +731,7 @@ def purchase_return_reverse(request: HttpRequest, return_id: UUID) -> HttpRespon
                 idempotency_key=cast(UUID, form.cleaned_data["idempotency_key"]),
             )
         except (PermissionDenied, ValidationError) as error:
-            form.add_error(None, str(error))
+            form.add_error(None, error_text(error))
         else:
             messages.success(request, _("Purchase return reversed."))
             return redirect("purchasing:purchase-return-detail", return_id=purchase_return.id)

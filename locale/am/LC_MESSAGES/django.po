@@ -10674,3 +10674,151 @@ msgstr "ክምችቱን ማደስ አልተቻለም። እንደገና ይሞ�
 
 msgid "Stock refreshed."
 msgstr "ክምችቱ ታድሷል።"
+
+#. Draft translation; needs native-speaker review.
+#: apps/attendance/forms.py
+msgid "Work date"
+msgstr "የሥራ ቀን"
+
+#. Draft translation; needs native-speaker review.
+#: apps/attendance/forms.py
+msgid "Check in at"
+msgstr "የመግቢያ ሰዓት"
+
+#. Draft translation; needs native-speaker review.
+#: apps/attendance/forms.py
+msgid "Check out at"
+msgstr "የመውጫ ሰዓት"
+
+#. Draft translation; needs native-speaker review.
+#: apps/expenses/forms.py
+msgid "Settlement type"
+msgstr "የሂሳብ ማወራረጃ ዓይነት"
+
+#. Draft translation; needs native-speaker review.
+#: apps/expenses/services.py
+msgid "Active supplier payments"
+msgstr "ያልተሰረዙ የአቅራቢ ክፍያዎች"
+
+#. Draft translation; needs native-speaker review.
+#: apps/expenses/services.py
+msgid "Active supplier refunds"
+msgstr "ያልተሰረዙ ከአቅራቢ የተመለሱ ገንዘቦች"
+
+#. Draft translation; needs native-speaker review.
+#: apps/inventory/forms.py
+msgid "Operation type"
+msgstr "የእንቅስቃሴ ዓይነት"
+
+#. Draft translation; needs native-speaker review.
+#: apps/public_profiles/forms.py
+msgid "Map link"
+msgstr "የካርታ ሊንክ"
+
+#. Draft translation; needs native-speaker review.
+#: apps/public_profiles/forms.py
+msgid "Supported languages"
+msgstr "የሚደገፉ ቋንቋዎች"
+
+#. Draft translation; needs native-speaker review.
+#: apps/public_profiles/forms.py
+msgid "Link type"
+msgstr "የሊንክ ዓይነት"
+
+#. Draft translation; needs native-speaker review.
+#: apps/public_profiles/forms.py
+msgid "URL"
+msgstr "የድረ ገጽ አድራሻ (URL)"
+
+#. Draft translation; needs native-speaker review.
+#: apps/public_profiles/forms.py
+msgid "Verification type"
+msgstr "የማረጋገጫ ዓይነት"
+
+#. Draft translation; needs native-speaker review.
+#: apps/sales/services.py
+msgid "Select a payment method."
+msgstr "የክፍያ ዘዴ ይምረጡ።"
+
+#. Draft translation; needs native-speaker review.
+#: templates/catalog/labels.html
+#, python-format
+msgid "Set copies for each item. Print at 100%% scale."
+msgstr "ለእያንዳንዱ ዕቃ የቅጂ ብዛት ያስቀምጡ። በ100%% መጠን ያትሙ።"
+
+#. Draft translation; needs native-speaker review.
+#: apps/accounts/services.py
+msgid "You already have an Ife account"
+msgstr "የIfe መለያ አስቀድመው አለዎት"
+
+#. Draft translation; needs native-speaker review.
+#: apps/accounts/services.py
+#, python-format
+msgid ""
+"Someone, possibly you, tried to create a new Ife business account with this email address. This email already has an Ife account, so no new account was created.\n"
+"\n"
+"Sign in: %(login_url)s\n"
+"Forgot your password? %(reset_url)s\n"
+"\n"
+"If this was not you, you can ignore this email. Your account has not changed."
+msgstr ""
+"አንድ ሰው፣ ምናልባትም እርስዎ፣ በዚህ ኢሜይል አድራሻ አዲስ የIfe የንግድ መለያ ለመፍጠር ሞክሯል። ይህ ኢሜይል አስቀድሞ የIfe መለያ ስላለው አዲስ መለያ አልተፈጠረም።\n"
+"\n"
+"ይግቡ: %(login_url)s\n"
+"የይለፍ ቃልዎን ረሱ? %(reset_url)s\n"
+"\n"
+"ይህ እርስዎ ካልሆኑ ይህን ኢሜይል ችላ ማለት ይችላሉ። መለያዎ አልተቀየረም።"
+
+#. Draft translation; needs native-speaker review.
+#: templates/accounts/owner_registration_submitted.html
+msgid "We have sent an email to this address. For a new account it contains a verification link. If the address already has an Ife account, the email explains how to sign in or reset the password instead."
+msgstr "ወደዚህ አድራሻ ኢሜይል ልከናል። ለአዲስ መለያ የማረጋገጫ ሊንክ ይዟል። አድራሻው አስቀድሞ የIfe መለያ ካለው ኢሜይሉ እንዴት እንደሚገቡ ወይም የይለፍ ቃልዎን እንደሚቀይሩ ያብራራል።"
+
+#. Draft translation; needs native-speaker review.
+#: templates/accounts/signed_in_elsewhere.html
+msgid "Sign out first"
+msgstr "መጀመሪያ ይውጡ"
+
+#. Draft translation; needs native-speaker review.
+#: templates/accounts/signed_in_elsewhere.html
+#, python-format
+msgid "This device is still signed in as %(name)s."
+msgstr "ይህ መሣሪያ አሁንም በ%(name)s ስም ገብቷል።"
+
+#. Draft translation; needs native-speaker review.
+#: templates/accounts/signed_in_elsewhere.html
+msgid "To use this link with a different account, sign out first. You will return to this link afterwards."
+msgstr "ይህን ሊንክ በሌላ መለያ ለመጠቀም መጀመሪያ ይውጡ። ከዚያ ወደዚህ ሊንክ ይመለሳሉ።"
+
+#. Draft translation; needs native-speaker review.
+#: templates/accounts/signed_in_elsewhere.html
+msgid "Sign out and continue"
+msgstr "ይውጡ እና ይቀጥሉ"
+
+#. Draft translation; needs native-speaker review.
+#: templates/accounts/signed_in_elsewhere.html
+#, python-format
+msgid "Stay signed in as %(name)s"
+msgstr "በ%(name)s ስም እንደገቡ ይቆዩ"
+
+#. Draft translation; needs native-speaker review.
+#: templates/base.html
+msgid "Show password"
+msgstr "የይለፍ ቃል አሳይ"
+
+#. Draft translation; needs native-speaker review.
+#: templates/base.html
+msgid "Hide password"
+msgstr "የይለፍ ቃል ደብቅ"
+
+#. Draft translation; needs native-speaker review.
+#: templates/base.html
+#, python-format
+msgid "Signed in as %(name)s (%(role)s)"
+msgstr "በ%(name)s (%(role)s) ስም ገብተዋል"
+
+#. Draft translation; needs native-speaker review.
+#: templates/registration/login.html
+#, python-format
+msgid "This device is still signed in as %(name)s. Signing in with another account signs %(name)s out."
+msgstr "ይህ መሣሪያ አሁንም በ%(name)s ስም ገብቷል። በሌላ መለያ መግባት %(name)sን ያስወጣል።"

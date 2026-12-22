@@ -980,3 +980,6 @@ html[lang="am"] body { font-family:"Noto Sans Ethiopic",system-ui,sans-serif; }
     position:absolute; top:.55rem; right:0; max-width:45%;
   }
 }
+
+.notice { border-left:4px solid var(--accent); background:#fff7ea; padding:.6rem .8rem; border-radius:.4rem; }
+.password-toggle { margin-top:.3rem; font-size:.9rem; }

@@ -1,4 +1,4 @@
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from datetime import date, datetime
 from decimal import ROUND_HALF_UP, Decimal
@@ -8,6 +8,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import IntegrityError, transaction
 from django.db.models import Sum
 from django.utils import timezone
+from django.utils.functional import Promise
 from django.utils.translation import gettext_lazy as _
 
 from apps.businesses.models import Branch, BusinessMembership
@@ -205,6 +206,30 @@ def _business_date(
             raise ValidationError(_("Cash posting requires an open cash session."))
         return cash_session.business_date
     return timezone.localtime(posted_at).date()
+
+
+PURCHASE_SETTLEMENT_LABELS = {
+    "gross_purchase_reference": _("Gross purchase reference"),
+    "accepted_return_reductions": _("Accepted return reductions"),
+    "net_purchase_reference": _("Net purchase reference"),
+    "active_supplier_payments": _("Active supplier payments"),
+    "active_supplier_refunds": _("Active supplier refunds"),
+    "net_transferred_to_supplier": _("Net transferred to supplier"),
+    "remaining_operational_reference_balance": _("Remaining operational reference balance"),
+}
+RETURN_SETTLEMENT_LABELS = {
+    "supplier_return_reference_amount": _("Supplier return reference amount"),
+    "inventory_value_reduction": _("Inventory-value reduction"),
+    "supplier_accepted_settlement_amount": _("Supplier-accepted settlement amount"),
+    "unresolved_supplier_return_reference": _("Unresolved supplier-return reference"),
+}
+
+
+def labelled_settlement_totals(
+    totals: dict[str, Decimal],
+    labels: Mapping[str, Promise],
+) -> list[tuple[Promise, Decimal]]:
+    return [(labels[key], value) for key, value in totals.items()]
 
 
 def purchase_settlement_totals(purchase: Purchase) -> dict[str, Decimal]:

@@ -285,6 +285,10 @@ class ExpenseViewTests(TestCase):
         self.assertContains(response, "Operational settlement summary")
         self.assertContains(response, "Record supplier payment")
         self.assertContains(response, "not a certified payable")
+        self.assertContains(response, "<strong>Gross purchase reference:</strong>", html=True)
+        self.assertContains(response, "<strong>Active supplier payments:</strong>", html=True)
+        self.assertNotContains(response, "gross_purchase_reference")
+        self.assertNotContains(response, "remaining_operational_reference_balance")
 
         payment_form = self.client.get(
             reverse("expenses:supplier-payment-create", args=[self.purchase.id])
@@ -292,6 +296,28 @@ class ExpenseViewTests(TestCase):
         self.assertContains(payment_form, "Gross purchase reference")
         self.assertContains(payment_form, "Remaining operational reference balance")
         self.assertNotContains(payment_form, "gross_purchase_reference")
+
+    def test_supplier_overpayment_error_is_plain_text(self) -> None:
+        self.client.force_login(self.owner_user)
+
+        response = self.client.post(
+            reverse("expenses:supplier-payment-create", args=[self.purchase.id]),
+            {
+                "amount": "601.00",
+                "method": "telebirr",
+                "supplier_reference": "",
+                "telebirr_reference": "TB-OVERPAY-1",
+                "idempotency_key": str(uuid.uuid4()),
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            "Supplier payment cannot exceed the remaining operational reference balance.",
+        )
+        self.assertNotContains(response, "[&#x27;")
+        self.assertNotContains(response, "[&#39;")
 
     def test_other_business_expense_is_not_visible(self) -> None:
         other_business = Business.objects.create(name="Other Shop", slug="other-shop")

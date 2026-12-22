@@ -8,6 +8,11 @@
     <p class="eyebrow">{% translate "Welcome back" %}</p>
     <h1>{% translate "Sign in to Ife" %}</h1>
     <p class="muted">{% translate "Use your business account to continue." %}</p>
+    {% if user.is_authenticated %}
+      <p class="notice" role="status">
+        {% blocktranslate trimmed with name=user.full_name %}This device is still signed in as {{ name }}. Signing in with another account signs {{ name }} out.{% endblocktranslate %}
+      </p>
+    {% endif %}
     <form method="post">
       {% csrf_token %}
       {{ form.non_field_errors }}

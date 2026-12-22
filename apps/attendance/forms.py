@@ -29,6 +29,11 @@ class AttendanceCreateForm(forms.ModelForm):
     class Meta:
         model = AttendanceRecord
         fields = ("employee", "branch", "work_date", "status", "check_in_at", "check_out_at")
+        labels = {
+            "work_date": _("Work date"),
+            "check_in_at": _("Check in at"),
+            "check_out_at": _("Check out at"),
+        }
         widgets = {
             "work_date": forms.DateInput(attrs={"type": "date"}),
             "check_in_at": forms.DateTimeInput(
@@ -65,6 +70,7 @@ class AttendanceCorrectionForm(forms.Form):
     status = forms.ChoiceField(choices=AttendanceStatus.choices)
     check_in_at = forms.DateTimeField(
         required=False,
+        label=_("Check in at"),
         widget=forms.DateTimeInput(
             format="%Y-%m-%dT%H:%M",
             attrs={"type": "datetime-local"},
@@ -72,6 +78,7 @@ class AttendanceCorrectionForm(forms.Form):
     )
     check_out_at = forms.DateTimeField(
         required=False,
+        label=_("Check out at"),
         widget=forms.DateTimeInput(
             format="%Y-%m-%dT%H:%M",
             attrs={"type": "datetime-local"},

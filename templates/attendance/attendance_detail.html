@@ -40,30 +40,36 @@
           {% endblocktranslate %}
         </strong>
         <p>{{ correction.reason }}</p>
-        <p class="muted">
-          <span aria-hidden="true">
-            {{ correction.get_previous_status_display }} → {{ correction.get_replacement_status_display }}
-          </span>
-          <span class="visually-hidden">
-            {% blocktranslate trimmed with previous=correction.get_previous_status_display replacement=correction.get_replacement_status_display %}
-              Status changed from {{ previous }} to {{ replacement }}
-            {% endblocktranslate %}
-          </span>
-        </p>
-        <p class="muted">
-          {% translate "Check in" %}:
-          {{ correction.previous_check_in_at|date:"SHORT_DATETIME_FORMAT"|default:"—" }}
-          <span aria-hidden="true">→</span>
-          <span class="visually-hidden">{% translate "changed to" %}</span>
-          {{ correction.replacement_check_in_at|date:"SHORT_DATETIME_FORMAT"|default:"—" }}
-        </p>
-        <p class="muted">
-          {% translate "Check out" %}:
-          {{ correction.previous_check_out_at|date:"SHORT_DATETIME_FORMAT"|default:"—" }}
-          <span aria-hidden="true">→</span>
-          <span class="visually-hidden">{% translate "changed to" %}</span>
-          {{ correction.replacement_check_out_at|date:"SHORT_DATETIME_FORMAT"|default:"—" }}
-        </p>
+        {% if correction.previous_status != correction.replacement_status %}
+          <p class="muted">
+            <span aria-hidden="true">
+              {{ correction.get_previous_status_display }} → {{ correction.get_replacement_status_display }}
+            </span>
+            <span class="visually-hidden">
+              {% blocktranslate trimmed with previous=correction.get_previous_status_display replacement=correction.get_replacement_status_display %}
+                Status changed from {{ previous }} to {{ replacement }}
+              {% endblocktranslate %}
+            </span>
+          </p>
+        {% endif %}
+        {% if correction.previous_check_in_at != correction.replacement_check_in_at %}
+          <p class="muted">
+            {% translate "Check in" %}:
+            {{ correction.previous_check_in_at|date:"SHORT_DATETIME_FORMAT"|default:"—" }}
+            <span aria-hidden="true">→</span>
+            <span class="visually-hidden">{% translate "changed to" %}</span>
+            {{ correction.replacement_check_in_at|date:"SHORT_DATETIME_FORMAT"|default:"—" }}
+          </p>
+        {% endif %}
+        {% if correction.previous_check_out_at != correction.replacement_check_out_at %}
+          <p class="muted">
+            {% translate "Check out" %}:
+            {{ correction.previous_check_out_at|date:"SHORT_DATETIME_FORMAT"|default:"—" }}
+            <span aria-hidden="true">→</span>
+            <span class="visually-hidden">{% translate "changed to" %}</span>
+            {{ correction.replacement_check_out_at|date:"SHORT_DATETIME_FORMAT"|default:"—" }}
+          </p>
+        {% endif %}
       </article>
     {% empty %}
       <p class="muted">{% translate "No corrections recorded." %}</p>

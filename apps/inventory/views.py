@@ -17,7 +17,7 @@ from django.utils.translation import gettext as _
 from apps.businesses.models import Business, BusinessMembership, MembershipRole
 from apps.businesses.types import TenantRequest
 from apps.catalog.models import StockUnit
-from apps.forms import add_accessible_error_attributes
+from apps.forms import add_accessible_error_attributes, error_text
 from apps.inventory.forms import (
     InventoryAdjustmentForm,
     InventoryMovementFilterForm,
@@ -380,7 +380,7 @@ def stock_count_start(request: HttpRequest) -> HttpResponse:
                 idempotency_key=form.cleaned_data["idempotency_key"],
             )
         except (PermissionDenied, ValidationError) as error:
-            form.add_error(None, str(error))
+            form.add_error(None, error_text(error))
         else:
             messages.success(request, _("Full-branch stock count started."))
             return redirect("inventory:stock-count-worksheet", session_id=session.id)
@@ -545,7 +545,7 @@ def stock_count_worksheet(request: HttpRequest, session_id: UUID) -> HttpRespons
                     replacement_reason=cast(str, form.cleaned_data["replacement_reason"]),
                 )
             except (PermissionDenied, ValidationError) as error:
-                form.add_error(None, str(error))
+                form.add_error(None, error_text(error))
             else:
                 messages.success(request, _("Physical quantity recorded."))
                 query = urlencode(
@@ -589,7 +589,7 @@ def stock_count_submit(request: HttpRequest, session_id: UUID) -> HttpResponse:
         try:
             submit_stock_count(actor=membership, session=session)
         except (PermissionDenied, ValidationError) as error:
-            messages.error(request, str(error))
+            messages.error(request, error_text(error))
         else:
             messages.success(request, _("Stock count submitted for manager review."))
             return redirect("inventory:stock-count-detail", session_id=session.id)
@@ -654,7 +654,7 @@ def stock_count_review(request: HttpRequest, session_id: UUID) -> HttpResponse:
                     ),
                 )
             except (PermissionDenied, ValidationError) as error:
-                form.add_error(None, str(error))
+                form.add_error(None, error_text(error))
             else:
                 messages.success(request, _("Stock-count review evidence saved."))
                 return redirect("inventory:stock-count-review", session_id=session.id)
@@ -718,7 +718,7 @@ def stock_count_return(request: HttpRequest, session_id: UUID) -> HttpResponse:
                 reason=cast(str, form.cleaned_data["reason"]),
             )
         except (PermissionDenied, ValidationError) as error:
-            form.add_error(None, str(error))
+            form.add_error(None, error_text(error))
         else:
             messages.success(request, _("Stock count returned for recount."))
             return redirect("inventory:stock-count-worksheet", session_id=session.id)
@@ -759,7 +759,7 @@ def stock_count_cancel(request: HttpRequest, session_id: UUID) -> HttpResponse:
                 reason=cast(str, form.cleaned_data["reason"]),
             )
         except (PermissionDenied, ValidationError) as error:
-            form.add_error(None, str(error))
+            form.add_error(None, error_text(error))
         else:
             messages.success(request, _("Stock count cancelled and inventory posting resumed."))
             return redirect("inventory:stock-count-detail", session_id=session.id)
@@ -797,7 +797,7 @@ def stock_count_approve(request: HttpRequest, session_id: UUID) -> HttpResponse:
                 idempotency_key=form.cleaned_data["idempotency_key"],
             )
         except (PermissionDenied, ValidationError) as error:
-            form.add_error(None, str(error))
+            form.add_error(None, error_text(error))
         else:
             messages.success(request, _("Stock count approved and inventory adjustments posted."))
             return redirect("inventory:stock-count-detail", session_id=session.id)
@@ -896,7 +896,7 @@ def stock_count_reverse(request: HttpRequest, session_id: UUID) -> HttpResponse:
                 idempotency_key=posting_form.cleaned_data["idempotency_key"],
             )
         except (PermissionDenied, ValidationError) as error:
-            reason_form.add_error(None, str(error))
+            reason_form.add_error(None, error_text(error))
         else:
             messages.success(request, _("Stock-count adjustment reversal posted."))
             return redirect("inventory:stock-count-detail", session_id=session.id)

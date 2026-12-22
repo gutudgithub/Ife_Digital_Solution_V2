@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="{% static 'css/app.css' %}">
     {% block page_styles %}{% endblock %}
   </head>
-  <body {% if user.is_authenticated and active_membership %}data-active-membership-id="{{ active_membership.id }}" data-session-expires-in="{{ request.session.get_expiry_age }}" data-service-worker-url="{% url 'offline:service-worker' %}" data-service-worker-scope="/offline/" data-logout-drafts-warning="{% translate 'This browser still has offline sale draft(s) that are not safely completed. Sign out anyway?' %}"{% endif %}>
+  <body data-show-password="{% translate 'Show password' %}" data-hide-password="{% translate 'Hide password' %}" {% if user.is_authenticated and active_membership %}data-active-membership-id="{{ active_membership.id }}" data-session-expires-in="{{ request.session.get_expiry_age }}" data-service-worker-url="{% url 'offline:service-worker' %}" data-service-worker-scope="/offline/" data-logout-drafts-warning="{% translate 'This browser still has offline sale draft(s) that are not safely completed. Sign out anyway?' %}"{% endif %}>
     <a class="skip-link" href="#main-content">{% translate "Skip to main content" %}</a>
     <header class="site-header">
       <div class="site-header__inner">
@@ -60,6 +60,7 @@
                   </section>
                 </div>
                 <div class="tool-account">
+                  <p class="muted">{% blocktranslate trimmed with name=user.full_name role=active_membership.get_role_display %}Signed in as {{ name }} ({{ role }}){% endblocktranslate %}</p>
                   <form method="post" action="{% url 'logout' %}" data-offline-logout-form>
                     {% csrf_token %}
                     <button class="link-button" type="submit">{% translate "Sign out" %}</button>
@@ -95,6 +96,7 @@
     <script src="{% static 'js/pwa-shell.js' %}" defer></script>
     <script src="{% static 'js/print-page.js' %}" defer></script>
     <script src="{% static 'js/navigation.js' %}" defer></script>
+    <script src="{% static 'js/password-toggle.js' %}" defer></script>
     {% block extra_scripts %}{% endblock %}
   </body>
 </html>

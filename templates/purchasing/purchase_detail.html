@@ -68,7 +68,7 @@
       <h2>{% translate "Operational settlement summary" %}</h2>
       <p class="muted">{% translate "Operational reference evidence only; not a certified payable, supplier statement, or general ledger." %}</p>
       <div class="grid">
-        {% for label, value in settlement_totals.items %}
+        {% for label, value in settlement_totals %}
           <p><strong>{{ label }}:</strong> ETB {{ value|floatformat:2 }}</p>
         {% endfor %}
       </div>

@@ -9,7 +9,7 @@ from django.db.models.base import ModelBase
 from django.utils.translation import gettext_lazy as _
 
 from apps.businesses.models import Branch, Business, BusinessMembership
-from apps.catalog.models import ProductVariant
+from apps.catalog.models import ProductVariant, StockUnit
 
 
 class StockOperationType(models.TextChoices):
@@ -617,7 +617,7 @@ class StockCountLine(models.Model):
     product_name_snapshot = models.CharField(max_length=160)
     variant_label_snapshot = models.CharField(max_length=200, blank=True)
     sku_snapshot = models.CharField(max_length=80)
-    stock_unit_snapshot = models.CharField(max_length=16)
+    stock_unit_snapshot = models.CharField(max_length=16, choices=StockUnit.choices)
     system_quantity_snapshot = models.DecimalField(max_digits=18, decimal_places=3)
     average_unit_cost_snapshot = models.DecimalField(max_digits=18, decimal_places=6)
     inventory_value_snapshot = models.DecimalField(max_digits=24, decimal_places=6)

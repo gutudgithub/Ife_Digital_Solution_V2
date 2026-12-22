@@ -1,4 +1,11 @@
 from django import forms
+from django.core.exceptions import ValidationError
+
+
+def error_text(error: Exception) -> str:
+    if isinstance(error, ValidationError):
+        return " ".join(str(message) for message in error.messages)
+    return str(error)
 
 
 def add_accessible_error_attributes(form: forms.BaseForm) -> None:

@@ -48,7 +48,7 @@ class OwnerRegistrationViewTests(TestCase):
         self.assertEqual(response.status_code, 202)
         self.assertContains(
             response,
-            "If the address can be registered",
+            "We have sent an email to this address.",
             status_code=202,
         )
         self.assertEqual(len(mail.outbox), 1)
@@ -85,10 +85,30 @@ class OwnerRegistrationViewTests(TestCase):
         self.assertEqual(response.status_code, 202)
         self.assertContains(
             response,
-            "If the address can be registered",
+            "We have sent an email to this address.",
             status_code=202,
         )
-        self.assertEqual(len(mail.outbox), 0)
+        self.assertEqual(len(mail.outbox), 1)
+        notice = mail.outbox[0]
+        self.assertEqual(notice.to, [self.payload["email"]])
+        self.assertEqual(notice.subject, "You already have an Ife account")
+        self.assertIn("https://retail.example.test/account/password/reset/", str(notice.body))
+        self.assertNotIn("/register/verify/", str(notice.body))
+        self.assertEqual(OwnerRegistration.objects.count(), 0)
+
+    def test_registration_on_signed_in_device_requires_sign_out(self) -> None:
+        user = User.objects.create_user(
+            email="signed-in@example.com",
+            password="existing-password-284",
+            full_name="Current Owner",
+        )
+        self.client.force_login(user)
+
+        page = self.client.get(reverse("accounts:owner-registration"))
+
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, "This device is still signed in as Current Owner.")
+        self.assertNotContains(page, "Create your business account")
 
     @override_settings(SELF_SERVICE_SIGNUP_ENABLED=False)
     def test_registration_route_is_unavailable_when_disabled(self) -> None:
@@ -110,7 +130,7 @@ class OwnerRegistrationViewTests(TestCase):
         self.assertEqual(OwnerRegistration.objects.count(), 1)
         self.assertContains(
             response,
-            "If the address can be registered",
+            "We have sent an email to this address.",
             status_code=202,
         )
 
@@ -125,7 +145,7 @@ class OwnerRegistrationViewTests(TestCase):
         self.assertEqual(OwnerRegistration.objects.count(), 1)
         self.assertContains(
             response,
-            "If the address can be registered",
+            "We have sent an email to this address.",
             status_code=202,
         )
 
@@ -189,6 +209,44 @@ class StaffAccessViewTests(TestCase):
         )
         assert match is not None
         return urlparse(match.group(0)).path
+
+    def test_invitation_link_on_owner_device_requires_sign_out(self) -> None:
+        self.client.force_login(self.owner_user)
+        self.client.post(
+            reverse("accounts:staff-invitation-create"),
+            {
+                "full_name": "Cashier Two",
+                "email": "cashier-two@example.com",
+                "role": MembershipRole.CASHIER,
+                "assigned_branch": self.branch.id,
+                "owner_note": "",
+            },
+        )
+        acceptance_path = self.acceptance_path()
+
+        page = self.client.get(acceptance_path)
+
+        self.assertEqual(page.status_code, 200)
+        self.assertEqual(page["Cache-Control"], "private, no-store")
+        self.assertContains(page, "Sign out first")
+        self.assertContains(page, "This device is still signed in as Owner.")
+        self.assertNotContains(page, "Choose password and join")
+        self.assertEqual(StaffInvitation.objects.get().created_membership, None)
+
+        signed_out = self.client.post(reverse("logout"), {"next": acceptance_path})
+
+        self.assertRedirects(signed_out, acceptance_path, fetch_redirect_response=False)
+        join_page = self.client.get(acceptance_path)
+        self.assertContains(join_page, "Choose password and join")
+
+    def test_signed_in_owner_sees_who_is_signed_in(self) -> None:
+        self.client.force_login(self.owner_user)
+
+        dashboard = self.client.get(reverse("dashboard"))
+        login_page = self.client.get(reverse("login"))
+
+        self.assertContains(dashboard, "Signed in as Owner (Owner)")
+        self.assertContains(login_page, "This device is still signed in as Owner.")
 
     def test_owner_invites_cashier_and_cashier_accepts(self) -> None:
         self.client.force_login(self.owner_user)

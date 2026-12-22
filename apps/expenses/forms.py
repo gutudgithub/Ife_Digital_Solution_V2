@@ -125,7 +125,10 @@ class SupplierPaymentForm(forms.Form):
 
 
 class SupplierReturnSettlementForm(forms.Form):
-    settlement_type = forms.ChoiceField(choices=SupplierReturnSettlementType.choices)
+    settlement_type = forms.ChoiceField(
+        choices=SupplierReturnSettlementType.choices,
+        label=_("Settlement type"),
+    )
     amount = forms.DecimalField(
         max_digits=18,
         decimal_places=2,

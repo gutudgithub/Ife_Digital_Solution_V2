@@ -216,6 +216,30 @@ class StockCountViewTests(TestCase):
         self.assertNotContains(response, "412.345678")
         self.assertContains(response, "Calculated inventory-value adjustment")
 
+    def test_review_saves_explanation_as_rendered_and_shows_stock_unit(self) -> None:
+        session = self._submit_with_variance()
+        line = session.lines.get()
+        self.client.force_login(self.manager_user)
+        review_url = reverse("inventory:stock-count-review", args=[session.id])
+
+        page = self.client.get(review_url)
+
+        self.assertContains(page, "<td>Pair</td>", html=True)
+        self.assertNotContains(page, f"review-{line.id}-exceptional_unit_cost")
+        self.assertNotContains(page, f"review-{line.id}-exceptional_cost_evidence_note")
+        response = self.client.post(
+            review_url,
+            {
+                "line_id": str(line.id),
+                f"review-{line.id}-variance_explanation": "One pair is missing.",
+            },
+        )
+
+        self.assertRedirects(response, review_url)
+        line.refresh_from_db()
+        self.assertEqual(line.variance_explanation, "One pair is missing.")
+        self.assertEqual(line.assigned_count_adjustment_unit_cost, line.average_unit_cost_snapshot)
+
     def test_print_evidence_has_disclaimers_and_inventory_links_to_count(self) -> None:
         session = self._submit_with_variance()
         line = session.lines.get()

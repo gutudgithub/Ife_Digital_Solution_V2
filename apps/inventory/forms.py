@@ -86,7 +86,8 @@ class InventoryAdjustmentForm(StockOperationForm):
         choices=(
             (StockOperationType.ADJUSTMENT_IN, _("Increase stock")),
             (StockOperationType.ADJUSTMENT_OUT, _("Decrease stock")),
-        )
+        ),
+        label=_("Operation type"),
     )
     reason = forms.CharField(widget=forms.Textarea(attrs={"rows": 3}))
 
@@ -259,10 +260,21 @@ class StockCountReviewEvidenceForm(forms.Form):
     ) -> None:
         super().__init__(data=data, prefix=prefix)
         self.line = line
+        variance = line.variance_quantity
+        self.requires_exceptional_cost = (
+            variance is not None and variance > 0 and line.average_unit_cost_snapshot == 0
+        )
+        if not self.requires_exceptional_cost:
+            # The snapshot cost applies, so there is nothing for the reviewer to enter.
+            del self.fields["exceptional_unit_cost"]
+            del self.fields["exceptional_cost_evidence_note"]
         if not self.is_bound:
             self.initial["variance_explanation"] = line.variance_explanation
-            self.initial["exceptional_unit_cost"] = line.assigned_count_adjustment_unit_cost
-            self.initial["exceptional_cost_evidence_note"] = line.exceptional_cost_evidence_note
+            if self.requires_exceptional_cost:
+                self.initial["exceptional_unit_cost"] = line.assigned_count_adjustment_unit_cost
+                self.initial["exceptional_cost_evidence_note"] = (
+                    line.exceptional_cost_evidence_note
+                )
 
     def clean(self) -> dict[str, object]:
         cleaned_data = super().clean() or {}
@@ -275,25 +287,18 @@ class StockCountReviewEvidenceForm(forms.Form):
                 "variance_explanation",
                 _("Explain every nonzero stock count quantity variance."),
             )
-        requires_exceptional_cost = (
-            variance is not None and variance > 0 and self.line.average_unit_cost_snapshot == 0
-        )
-        if requires_exceptional_cost and not isinstance(exceptional_cost, Decimal):
+        if self.requires_exceptional_cost and not isinstance(exceptional_cost, Decimal):
             self.add_error(
                 "exceptional_unit_cost",
                 _("A non-negative exceptional count-adjustment unit cost is required."),
             )
-        if requires_exceptional_cost and not evidence:
+        if self.requires_exceptional_cost and not evidence:
             self.add_error(
                 "exceptional_cost_evidence_note",
                 _("Exceptional unit-cost evidence is required."),
             )
-        if not requires_exceptional_cost and (isinstance(exceptional_cost, Decimal) or evidence):
-            self.add_error(
-                "exceptional_unit_cost",
-                _("Snapshot cost cannot be replaced for this stock-count line."),
-            )
         cleaned_data["variance_explanation"] = explanation
+        cleaned_data["exceptional_unit_cost"] = exceptional_cost
         cleaned_data["exceptional_cost_evidence_note"] = evidence
         return cleaned_data
 

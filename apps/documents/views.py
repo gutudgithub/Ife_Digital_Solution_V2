@@ -56,7 +56,7 @@ from apps.documents.services import (
     submit_transcription_for_confirmation,
 )
 from apps.expenses.models import ExpenseCategory
-from apps.forms import add_accessible_error_attributes
+from apps.forms import add_accessible_error_attributes, error_text
 from apps.purchasing.models import Supplier
 
 
@@ -176,7 +176,7 @@ def document_capture(request: HttpRequest) -> HttpResponse:
                 uploads=cast(list, form.cleaned_data["source_files"]),
             )
         except (PermissionDenied, ValidationError) as error:
-            form.add_error(None, str(error))
+            form.add_error(None, error_text(error))
         else:
             if duplicate:
                 messages.info(request, _("An identical captured document already exists."))
@@ -398,7 +398,7 @@ def transcription_edit(request: HttpRequest, transcription_id: UUID) -> HttpResp
                         ),
                     )
             except (PermissionDenied, ValidationError) as error:
-                form.add_error(None, str(error))
+                form.add_error(None, error_text(error))
             else:
                 messages.success(request, _("Transcription draft saved."))
                 return redirect(
@@ -436,7 +436,7 @@ def transcription_submit(request: HttpRequest, transcription_id: UUID) -> HttpRe
             transcription=transcription,
         )
     except (PermissionDenied, ValidationError) as error:
-        messages.error(request, str(error))
+        messages.error(request, error_text(error))
     else:
         messages.success(request, _("Transcription submitted for owner confirmation."))
     return redirect("documents:detail", document_id=transcription.document_id)
@@ -458,7 +458,7 @@ def transcription_confirm(request: HttpRequest, transcription_id: UUID) -> HttpR
                 confirmation_key=cast(UUID, form.cleaned_data["confirmation_key"]),
             )
         except (PermissionDenied, ValidationError) as error:
-            form.add_error(None, str(error))
+            form.add_error(None, error_text(error))
         else:
             messages.success(
                 request,
@@ -495,7 +495,7 @@ def transcription_return(request: HttpRequest, transcription_id: UUID) -> HttpRe
                 reason=cast(str, form.cleaned_data["reason"]),
             )
         except (PermissionDenied, ValidationError) as error:
-            form.add_error(None, str(error))
+            form.add_error(None, error_text(error))
         else:
             messages.success(request, _("Transcription returned for correction."))
             return redirect("documents:detail", document_id=transcription.document_id)
@@ -529,7 +529,7 @@ def transcription_cancel(request: HttpRequest, transcription_id: UUID) -> HttpRe
                 reason=cast(str, form.cleaned_data["reason"]),
             )
         except (PermissionDenied, ValidationError) as error:
-            form.add_error(None, str(error))
+            form.add_error(None, error_text(error))
         else:
             messages.success(request, _("Unconfirmed transcription cancelled."))
             return redirect("documents:detail", document_id=transcription.document_id)
@@ -560,7 +560,7 @@ def transcription_replace(request: HttpRequest, transcription_id: UUID) -> HttpR
             transcription=transcription,
         )
     except (PermissionDenied, ValidationError) as error:
-        messages.error(request, str(error))
+        messages.error(request, error_text(error))
         return redirect("documents:detail", document_id=transcription.document_id)
     messages.success(request, _("Replacement transcription started."))
     return redirect("documents:transcription-edit", transcription_id=replacement.id)
@@ -582,7 +582,7 @@ def transcription_post_opening_stock(
             transcription=transcription,
         )
     except (PermissionDenied, ValidationError) as error:
-        messages.error(request, str(error))
+        messages.error(request, error_text(error))
     else:
         messages.success(request, _("Confirmed opening-stock batch posted atomically."))
     return redirect("documents:detail", document_id=transcription.document_id)
@@ -601,7 +601,7 @@ def document_retry_scan(request: HttpRequest, document_id: UUID) -> HttpResponse
             document=document,
         )
     except (PermissionDenied, ValidationError) as error:
-        messages.error(request, str(error))
+        messages.error(request, error_text(error))
     else:
         messages.success(request, _("Document scan retried."))
     return redirect("documents:detail", document_id=document.id)
@@ -623,7 +623,7 @@ def document_cancel(request: HttpRequest, document_id: UUID) -> HttpResponse:
                 reason=cast(str, form.cleaned_data["reason"]),
             )
         except (PermissionDenied, ValidationError) as error:
-            form.add_error(None, str(error))
+            form.add_error(None, error_text(error))
         else:
             messages.success(request, _("Captured document cancelled."))
             return redirect("documents:detail", document_id=document.id)

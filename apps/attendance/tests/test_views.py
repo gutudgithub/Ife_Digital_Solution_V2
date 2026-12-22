@@ -1,9 +1,10 @@
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
 from django.test import Client, TestCase
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.formats import date_format
 
 from apps.accounts.models import User
@@ -336,6 +337,35 @@ class AttendanceViewTests(TestCase):
         self.assertEqual(record.status, AttendanceStatus.EXCUSED)
         self.assertEqual(correction.previous_status, AttendanceStatus.ABSENT)
         self.assertEqual(correction.replacement_status, AttendanceStatus.EXCUSED)
+
+    def test_correction_history_lists_only_changed_values(self) -> None:
+        record = AttendanceRecord.objects.create(
+            business=self.business,
+            branch=self.branch,
+            employee=self.cashier_membership,
+            work_date=date(2026, 9, 8),
+            status=AttendanceStatus.PRESENT,
+            check_in_at=self.check_in_time,
+        )
+        self.client.force_login(self.owner)
+
+        response = self.client.post(
+            reverse("attendance:attendance-correct", args=(record.id,)),
+            {
+                "status": AttendanceStatus.PRESENT,
+                "check_in_at": timezone.localtime(self.check_in_time).strftime("%Y-%m-%dT%H:%M"),
+                "check_out_at": timezone.localtime(
+                    self.check_in_time + timedelta(hours=8)
+                ).strftime("%Y-%m-%dT%H:%M"),
+                "reason": "Forgot to check out",
+            },
+            follow=True,
+        )
+
+        self.assertContains(response, "Forgot to check out")
+        self.assertContains(response, "Check out:")
+        self.assertNotContains(response, "Status changed from")
+        self.assertNotContains(response, "Check in:")
 
     def test_accessible_error_id_uses_the_form_auto_id(self) -> None:
         form = AttendanceCorrectionForm(

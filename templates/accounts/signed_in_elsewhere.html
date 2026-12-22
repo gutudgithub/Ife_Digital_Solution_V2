@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Sign out first" %} · {% translate "Ife Digital Solution" %}{% endblock %}
+
+{% block content %}
+  <section class="card auth-card" role="alert">
+    <h1>{% translate "Sign out first" %}</h1>
+    <p>{% blocktranslate trimmed with name=user.full_name %}This device is still signed in as {{ name }}.{% endblocktranslate %}</p>
+    <p>{% translate "To use this link with a different account, sign out first. You will return to this link afterwards." %}</p>
+    <form method="post" action="{% url 'logout' %}" data-offline-logout-form>
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button class="button" type="submit">{% translate "Sign out and continue" %}</button>
+    </form>
+    <p><a href="{% url 'dashboard' %}">{% blocktranslate trimmed with name=user.full_name %}Stay signed in as {{ name }}{% endblocktranslate %}</a></p>
+  </section>
+{% endblock %}

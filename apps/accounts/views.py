@@ -45,6 +45,7 @@ from apps.accounts.services import (
     record_password_reset,
     resend_staff_invitation,
     revoke_staff_invitation,
+    send_existing_account_email,
     send_owner_verification_email,
     send_staff_invitation_email,
     staff_invitation_preview,
@@ -69,6 +70,13 @@ class SecureLogoutView(LogoutView):
         response = super().post(request, *args, **kwargs)
         response.headers["Clear-Site-Data"] = '"cache"'
         return response
+
+
+def _signed_in_elsewhere(request: HttpRequest) -> HttpResponse:
+    """Never carry an account link into whoever is already signed in on this device."""
+    response = render(request, "accounts/signed_in_elsewhere.html")
+    response["Cache-Control"] = "private, no-store"
+    return response
 
 
 def _email_rate_limit(
@@ -132,7 +140,7 @@ def owner_registration(request: HttpRequest) -> HttpResponse:
     if not settings.SELF_SERVICE_SIGNUP_ENABLED:
         raise Http404
     if request.user.is_authenticated:
-        return redirect("dashboard")
+        return _signed_in_elsewhere(request)
     form = OwnerRegistrationForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         email = cast(str, form.cleaned_data["email"])
@@ -159,6 +167,11 @@ def owner_registration(request: HttpRequest) -> HttpResponse:
                 )
             except (OSError, smtplib.SMTPException, ValidationError):
                 _delivery_failure(event="owner_verification_email_failed", request=request)
+        elif submission.existing_user is not None:
+            try:
+                send_existing_account_email(user=submission.existing_user)
+            except (OSError, smtplib.SMTPException, ValidationError):
+                _delivery_failure(event="existing_account_email_failed", request=request)
         return render(
             request,
             "accounts/owner_registration_submitted.html",
@@ -381,7 +394,7 @@ def staff_invitation_accept(
     raw_token: str,
 ) -> HttpResponse:
     if request.user.is_authenticated:
-        return redirect("dashboard")
+        return _private_token_response(_signed_in_elsewhere(request))
     invitation = staff_invitation_preview(
         invitation_id=invitation_id,
         raw_token=raw_token,
